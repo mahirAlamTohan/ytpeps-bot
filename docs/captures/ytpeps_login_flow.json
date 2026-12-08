@@ -1,0 +1,41 @@
+[
+ {
+  "t": 1796726402497,
+  "via": "fetch",
+  "m": "POST",
+  "u": "/api/v1/customer/auth/login",
+  "hd": {
+   "accept": "application/json",
+   "content-type": "application/json"
+  },
+  "b": "{\"email\":\"spiderbuys@proton.me\",\"password\":\"password123!!!\"}",
+  "s": 200,
+  "rs": "{\"accessToken\":\"eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjIsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjQwMiwiZXhwIjoxNzk5MzE4NDAyfQ.KQBFhS-eGn-F2w9pzitS_ekecFwzPtdMzyIAFY9tdPU\",\"merchant\":{\"id\":1,\"code\":\"DEFAULT\",\"name\":\"默认商户\",\"active\":true,\"whatsappNumber\":\"85265065690\",\"updatedAt\":\"2026-12-01T00:20:38.606248Z\"},\"expiresAt\":\"2027-01-07T10:40:02.594781443Z\",\"customer\":{\"id\":4319,\"userCode\":\"ACX\",\"name\":\"Spyder Buys\",\"email\":\"spiderbuys@proton.me\",\"active\":true,\"lastLogin\":\"2026-12-08T10:39:05.330965Z\"}}"
+ },
+ {
+  "t": 1796726403090,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/me",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjIsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjQwMiwiZXhwIjoxNzk5MzE4NDAyfQ.KQBFhS-eGn-F2w9pzitS_ekecFwzPtdMzyIAFY9tdPU"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"userType\":\"customer\",\"merchant\":{\"id\":1,\"code\":\"DEFAULT\",\"name\":\"默认商户\",\"active\":true,\"whatsappNumber\":\"85265065690\",\"updatedAt\":\"2026-12-01T00:20:38.606248Z\"},\"customer\":{\"id\":4319,\"userCode\":\"ACX\",\"name\":\"Spyder Buys\",\"email\":\"spiderbuys@proton.me\",\"active\":true,\"lastLogin\":\"2026-12-08T10:40:02.594143Z\"}}"
+ },
+ {
+  "t": 1796726403326,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjIsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjQwMiwiZXhwIjoxNzk5MzE4NDAyfQ.KQBFhS-eGn-F2w9pzitS_ekecFwzPtdMzyIAFY9tdPU"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":185,\"name\":\"Mahir Alam\",\"street\":\"alka\",\"apt\":\"jossore\",\"city\":\"Khulna\",\"region\":\"lahor\",\"postalCode\":\"9210\",\"phone\":\"019312508602\",\"isDefault\":true},{\"id\":134,\"name\":\"Vincent Bruno\",\"street\":\"Kananoher Str. 3\",\"apt\":\"\",\"city\":\"Langenhagen\",\"region\":\"Germany\",\"postalCode\":\"30855\",\"phone\":\"+49  0177 3916880\",\"isDefault\":false},{\"id\":136,\"name\":\"Edward Bulic\",\"street\":\"160 W 97th St, Apt 7D\",\"apt\":\"Apt 7D\",\"city\":\"New York\",\"region\":\"NY\",\"postalCode\":\"10025\",\"phone\":\"+1 6466603963\",\"isDefault\":false},{\"id\":139,\"name\":\"Jacob Inamata\",\"street\":\"9 Vue Terrace\",\"apt\":\"\",\"city\":\"Silverdale\",\"region\":\"Auckland\",\"postalCode\":\"0932\",\"phone\":\"+64 22 529 3686\",\"isDefault\":false},{\"id\":140,\"name\":\"Todd Mulvena\",\"street\":\"3641 North Clearwater Lane\",\"apt\":\"\",\"city\":\"Brookhaven\",\"region\":\" PA\",\"postalCode\":\"19015\",\"phone\":\"302-339-0648\",\"isDefault\":false},{\"id\":152,\"name\":\"Dan Moses\",\"street\":\"213 Hillside One\",\"apt\":\"\",\"city\":\"Dallas\",\"region\":\"PA\",\"postalCode\":\"18612\",\"phone\":\"1 570-690-3438\",\"isDefault\":false},{\"id\":156,\"name\":\"Gus Tarrant\",\"street\":\"4322 McGinn Drive\",\"apt\":\"\",\"city\":\"Little River\",\"region\":\"SC\",\"postalCode\":\"29566\",\"phone\":\"+1 7604094153\",\"isDefault\":false},{\"id\":157,…"
+ }
+]

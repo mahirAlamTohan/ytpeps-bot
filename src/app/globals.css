@@ -1,0 +1,347 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Industrial · blue signal
+   ---------------------------------------------------------------
+   Anchor: pitched graphite, one signal colour, mono type, hairline rules,
+   flat surfaces, square corners, tabular figures. No gradients, no glass,
+   no glow, no rounded geometry.
+
+   Tiers (kept from the house token system):
+     base-100  page            base-200  panel/card        base-300  inner surface + rules
+     front-100 primary text    front-200 secondary         front-300 tertiary
+     primary-100..900 blue     info/success/warning/danger + *-bg
+--------------------------------------------------------------------------- */
+
+:root {
+  --radius: 8px; /* rounded, but still a tool: small radii only */
+  color-scheme: light;
+
+  --base-100: #ffffff;
+  --base-200: #f7f7f8;
+  --base-300: #d9dce1;
+
+  --front-100: #0a0b0c;
+  --front-200: #43484e;
+  --front-300: #6b7280;
+
+  --primary-100: #dbeafe;
+  --primary-200: #bfdbfe;
+  --primary-300: #93c5fd;
+  --primary-400: #60a5fa;
+  --primary-500: #2563eb;
+  --primary-600: #1d4ed8;
+  --primary-700: #1e40af;
+  --primary-800: #1e3a8a;
+  --primary-900: #172554;
+
+  --info: #0369a1;
+  --info-bg: #e0f2fe;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+
+  /* shadcn aliases -> tiers */
+  --background: var(--base-100);
+  --foreground: var(--front-100);
+  --card: var(--base-200);
+  --card-foreground: var(--front-100);
+  --popover: var(--base-200);
+  --popover-foreground: var(--front-100);
+  --primary: var(--primary-500);
+  --primary-foreground: #ffffff;
+  --secondary: var(--base-300);
+  --secondary-foreground: var(--front-100);
+  --muted: var(--base-300);
+  --muted-foreground: var(--front-300);
+  --accent: var(--base-300);
+  --accent-foreground: var(--front-100);
+  --destructive: var(--danger);
+  --border: var(--base-300);
+  --input: var(--base-300);
+  --ring: var(--primary-400);
+  --sidebar: var(--base-200);
+  --sidebar-foreground: var(--front-100);
+  --sidebar-primary: var(--primary-500);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--base-300);
+  --sidebar-accent-foreground: var(--front-100);
+  --sidebar-border: var(--base-300);
+  --sidebar-ring: var(--primary-400);
+  --chart-1: var(--primary-500);
+  --chart-2: var(--primary-300);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--danger);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --base-100: #08090a;
+  --base-200: #0f1113;
+  --base-300: #17191d;
+
+  --front-100: #e7e9ec;
+  --front-200: #9ba1a9;
+  --front-300: #5f666e;
+
+  --primary-100: #0c1b33;
+  --primary-200: #12284a;
+  --primary-300: #1c3f76;
+  --primary-400: #4d8cf5;
+  --primary-500: #3b82f6;
+  --primary-600: #60a5fa;
+  --primary-700: #93c5fd;
+  --primary-800: #bfdbfe;
+  --primary-900: #dbeafe;
+
+  --info: #7dd3fc;
+  --info-bg: #08243a;
+  --success: #4ade80;
+  --success-bg: #05230f;
+  --warning: #fbbf24;
+  --warning-bg: #2a1a04;
+  --danger: #f87171;
+  --danger-bg: #2d0f0f;
+
+  --primary-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-base-100: var(--base-100);
+  --color-base-200: var(--base-200);
+  --color-base-300: var(--base-300);
+  --color-front-100: var(--front-100);
+  --color-front-200: var(--front-200);
+  --color-front-300: var(--front-300);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    /* Industrial anchor: mono for display and body. */
+    font-family: var(--font-mono);
+    font-feature-settings:
+      "zero" 1,
+      "tnum" 1;
+    @apply antialiased;
+  }
+  body {
+    @apply bg-base-100 text-front-100;
+    font-size: 13px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+  ::placeholder {
+    @apply text-front-300;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary-400);
+    outline-offset: 2px;
+  }
+  /* Flat surfaces (no drop shadows) — the depth is carried by borders and tiers. */
+  [data-slot="card"],
+  [data-slot="alert"],
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="badge"] {
+    box-shadow: none !important;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------- motion ---------------------------------- */
+/* Short, purposeful: pages rise, popovers pop, rows highlight. Nothing loops. */
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.998);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Route changes: <PageTransition> remounts on every pathname, so this replays. */
+.page-in {
+  animation: page-enter 260ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* ------------------------------ scrollbars -------------------------------- */
+/* Page keeps scrolling, the scrollbar itself is hidden. Inner panels get a
+   slim, themed bar instead of the OS default. */
+
+html,
+body {
+  -ms-overflow-style: none; /* IE / Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+body::-webkit-scrollbar {
+  display: none; /* Chrome / Safari / Opera */
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--base-300) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--front-300) 45%, transparent);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--primary-500) 70%, transparent);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* rows and cards get a quiet hover lift instead of a colour flash */
+.hover-row {
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* micro label: the instrument-panel caption */
+@utility micro {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--front-300);
+}
+
+/* hairline rule used as the only structural device */
+@utility rule {
+  border-top: 1px solid var(--base-300);
+}

@@ -1,0 +1,396 @@
+[
+ {
+  "t": 1796726158636,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/me",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"userType\":\"customer\",\"merchant\":{\"id\":1,\"code\":\"DEFAULT\",\"name\":\"默认商户\",\"active\":true,\"whatsappNumber\":\"85265065690\",\"updatedAt\":\"2026-12-01T00:20:38.606248Z\"},\"customer\":{\"id\":4319,\"userCode\":\"ACX\",\"name\":\"Spyder Buys\",\"email\":\"spiderbuys@proton.me\",\"active\":true,\"lastLogin\":\"2026-12-08T10:34:58.697182Z\"}}"
+ },
+ {
+  "t": 1796726158874,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/categories",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"name\":\"Growth Hormone Peptides\",\"id\":2},{\"name\":\"Cognitive & Longevity Peptides\",\"id\":4},{\"name\":\"Cellular & Mitochondrial\",\"id\":5},{\"name\":\"Hormonal & Sexual Health\",\"id\":6},{\"name\":\"GLP-1 & Metabolic\",\"id\":1},{\"name\":\"Repair & Recovery Peptides\",\"id\":3},{\"name\":\"Blend Peptides\",\"id\":7},{\"name\":\"Water & Other Products\",\"id\":8}]"
+ },
+ {
+  "t": 1796726158875,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/products",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":1,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR5\",\"name\":\"Tirzepatide 5mg\",\"description\":\"\",\"price\":27.00,\"stock\":9998,\"coas\":[{\"name\":\"TR5\",\"fileUuid\":\"76da2f91-e3bb-4cd7-b172-76bc7fe5e91b\",\"lot\":\"\",\"testDate\":\"2026-09-14\"}],\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":27.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":27.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":27.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":27.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":27.00}]},{\"id\":2,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"description\":\"\",\"price\":34.00,\"stock\":9945,\"coas\":[{\"name\":\"TR10\",\"fileUuid\":\"c8b08067-b837-454e-97e3-7c24458fbcda\",\"lot\":\"\",\"testDate\":\"2026-09-14\"}],\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}]},{\"id\":3,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR15\",\"name\":\"Tirzepatide 15mg\",\"description\":\"\",\"price\":40.00,\"stock\":9983,\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":40.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":40.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":40.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":40.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":40…"
+ },
+ {
+  "t": 1796726158875,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/cart",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[],\"subtotal\":0,\"shippingFee\":0,\"shippingConfigured\":true,\"shippingSaving\":null,\"total\":0}"
+ },
+ {
+  "t": 1796726174303,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/products",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer "
+  },
+  "b": null,
+  "s": 401,
+  "rs": "{\"code\":\"UNAUTHORIZED\",\"message\":\"Authentication is required.\"}"
+ },
+ {
+  "t": 1796726181872,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/products",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":1,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR5\",\"name\":\"Tirzepatide 5mg\",\"description\":\"\",\"price\":27.00,\"stock\":9998,\"coas\":[{\"name\":\"TR5\",\"fileUuid\":\"76da2f91-e3bb-4cd7-b172-76bc7fe5e91b\",\"lot\":\"\",\"testDate\":\"2026-09-14\"}],\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":27.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":27.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":27.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":27.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":27.00}]},{\"id\":2,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"description\":\"\",\"price\":34.00,\"stock\":9945,\"coas\":[{\"name\":\"TR10\",\"fileUuid\":\"c8b08067-b837-454e-97e3-7c24458fbcda\",\"lot\":\"\",\"testDate\":\"2026-09-14\"}],\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}]},{\"id\":3,\"categoryId\":1,\"category\":\"GLP-1 & Metabolic\",\"sku\":\"TR15\",\"name\":\"Tirzepatide 15mg\",\"description\":\"\",\"price\":40.00,\"stock\":9983,\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":40.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":40.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":40.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":40.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":40…"
+ },
+ {
+  "t": 1796726200423,
+  "via": "fetch",
+  "m": "PUT",
+  "u": "/api/v1/customer/cart/items/2",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quantity\":1}",
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00}],\"subtotal\":34.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":566.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":119.00}"
+ },
+ {
+  "t": 1796726207319,
+  "via": "fetch",
+  "m": "PUT",
+  "u": "/api/v1/customer/cart/items/25",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quantity\":1}",
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00}],\"subtotal\":69.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":531.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":154.00}"
+ },
+ {
+  "t": 1796726209350,
+  "via": "fetch",
+  "m": "PUT",
+  "u": "/api/v1/customer/cart/items/52",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quantity\":1}",
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00},{\"id\":2799,\"productId\":52,\"product\":{\"id\":52,\"sku\":\"NJ100\",\"name\":\"NAD+ 100mg\",\"category\":\"Cellular & Mitochondrial\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":30.00,\"lineTotal\":30.00}],\"subtotal\":99.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":501.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":184.00}"
+ },
+ {
+  "t": 1796726211371,
+  "via": "fetch",
+  "m": "PUT",
+  "u": "/api/v1/customer/cart/items/39",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quantity\":1}",
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00},{\"id\":2799,\"productId\":52,\"product\":{\"id\":52,\"sku\":\"NJ100\",\"name\":\"NAD+ 100mg\",\"category\":\"Cellular & Mitochondrial\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":30.00,\"lineTotal\":30.00},{\"id\":2800,\"productId\":39,\"product\":{\"id\":39,\"sku\":\"CND5\",\"name\":\"CJC-1295 without DAC 5mg\",\"category\":\"Growth Hormone Peptides\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":66.00,\"lineTotal\":66.00}],\"subtotal\":165.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":435.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":250.00}"
+ },
+ {
+  "t": 1796726213402,
+  "via": "fetch",
+  "m": "PUT",
+  "u": "/api/v1/customer/cart/items/50",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quantity\":1}",
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00},{\"id\":2799,\"productId\":52,\"product\":{\"id\":52,\"sku\":\"NJ100\",\"name\":\"NAD+ 100mg\",\"category\":\"Cellular & Mitochondrial\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":30.00,\"lineTotal\":30.00},{\"id\":2800,\"productId\":39,\"product\":{\"id\":39,\"sku\":\"CND5\",\"name\":\"CJC-1295 without DAC 5mg\",\"category\":\"Growth Hormone Peptides\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":66.00,\"lineTotal\":66.00},{\"id\":2801,\"productId\":50,\"product\":{\"id\":50,\"sku\":\"ET10\",\"name\":\"Epithalon 10mg\",\"category\":\"Cognitive & Longevity Peptides\",\"stock\":9929,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00}],\"subtotal\":200.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":400.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":285.00}"
+ },
+ {
+  "t": 1796726215431,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/cart",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00},{\"id\":2799,\"productId\":52,\"product\":{\"id\":52,\"sku\":\"NJ100\",\"name\":\"NAD+ 100mg\",\"category\":\"Cellular & Mitochondrial\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":30.00,\"lineTotal\":30.00},{\"id\":2800,\"productId\":39,\"product\":{\"id\":39,\"sku\":\"CND5\",\"name\":\"CJC-1295 without DAC 5mg\",\"category\":\"Growth Hormone Peptides\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":66.00,\"lineTotal\":66.00},{\"id\":2801,\"productId\":50,\"product\":{\"id\":50,\"sku\":\"ET10\",\"name\":\"Epithalon 10mg\",\"category\":\"Cognitive & Longevity Peptides\",\"stock\":9929,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00}],\"subtotal\":200.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":400.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":285.00}"
+ },
+ {
+  "t": 1796726226633,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/cart",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":2797,\"productId\":2,\"product\":{\"id\":2,\"sku\":\"TR10\",\"name\":\"Tirzepatide 10mg\",\"category\":\"GLP-1 & Metabolic\",\"stock\":9945,\"active\":true},\"quantity\":1,\"unitPrice\":34.00,\"lineTotal\":34.00},{\"id\":2798,\"productId\":25,\"product\":{\"id\":25,\"sku\":\"BC5\",\"name\":\"BPC-157 5mg\",\"category\":\"Repair & Recovery Peptides\",\"stock\":9986,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00},{\"id\":2799,\"productId\":52,\"product\":{\"id\":52,\"sku\":\"NJ100\",\"name\":\"NAD+ 100mg\",\"category\":\"Cellular & Mitochondrial\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":30.00,\"lineTotal\":30.00},{\"id\":2800,\"productId\":39,\"product\":{\"id\":39,\"sku\":\"CND5\",\"name\":\"CJC-1295 without DAC 5mg\",\"category\":\"Growth Hormone Peptides\",\"stock\":9998,\"active\":true},\"quantity\":1,\"unitPrice\":66.00,\"lineTotal\":66.00},{\"id\":2801,\"productId\":50,\"product\":{\"id\":50,\"sku\":\"ET10\",\"name\":\"Epithalon 10mg\",\"category\":\"Cognitive & Longevity Peptides\",\"stock\":9929,\"active\":true},\"quantity\":1,\"unitPrice\":35.00,\"lineTotal\":35.00}],\"subtotal\":200.00,\"shippingFee\":85.00,\"shippingConfigured\":true,\"shippingSaving\":{\"thresholdAmount\":600.01,\"additionalAmount\":400.01,\"currentFee\":85.00,\"nextFee\":0.00,\"savingAmount\":85.00},\"total\":285.00}"
+ },
+ {
+  "t": 1796726226633,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":185,\"name\":\"Mahir Alam\",\"street\":\"alka\",\"apt\":\"jossore\",\"city\":\"Khulna\",\"region\":\"lahor\",\"postalCode\":\"9210\",\"phone\":\"019312508602\",\"isDefault\":true},{\"id\":134,\"name\":\"Vincent Bruno\",\"street\":\"Kananoher Str. 3\",\"apt\":\"\",\"city\":\"Langenhagen\",\"region\":\"Germany\",\"postalCode\":\"30855\",\"phone\":\"+49  0177 3916880\",\"isDefault\":false},{\"id\":136,\"name\":\"Edward Bulic\",\"street\":\"160 W 97th St, Apt 7D\",\"apt\":\"Apt 7D\",\"city\":\"New York\",\"region\":\"NY\",\"postalCode\":\"10025\",\"phone\":\"+1 6466603963\",\"isDefault\":false},{\"id\":139,\"name\":\"Jacob Inamata\",\"street\":\"9 Vue Terrace\",\"apt\":\"\",\"city\":\"Silverdale\",\"region\":\"Auckland\",\"postalCode\":\"0932\",\"phone\":\"+64 22 529 3686\",\"isDefault\":false},{\"id\":140,\"name\":\"Todd Mulvena\",\"street\":\"3641 North Clearwater Lane\",\"apt\":\"\",\"city\":\"Brookhaven\",\"region\":\" PA\",\"postalCode\":\"19015\",\"phone\":\"302-339-0648\",\"isDefault\":false},{\"id\":152,\"name\":\"Dan Moses\",\"street\":\"213 Hillside One\",\"apt\":\"\",\"city\":\"Dallas\",\"region\":\"PA\",\"postalCode\":\"18612\",\"phone\":\"1 570-690-3438\",\"isDefault\":false},{\"id\":156,\"name\":\"Gus Tarrant\",\"street\":\"4322 McGinn Drive\",\"apt\":\"\",\"city\":\"Little River\",\"region\":\"SC\",\"postalCode\":\"29566\",\"phone\":\"+1 7604094153\",\"isDefault\":false},{\"id\":157,\"name\":\"Travis Andersen\",\"street\":\"668 Peridot Crt\",\"apt\":\"\",\"city\":\"Kelowna\",\"region\":\"British Columbia\",\"postalCode\":\"V1Z 5E7\",\"phone\":\"+1 250 258 3650\",\"isDefault\":false},{\"id\":177,\"name\":\"Jason Duval\",\"street\":\"650 River Rd\",\"apt\":\"6210\",\"city\":\"San Marcos\",\"region\":\" Texas \",\"postalCode\":\"78666…"
+ },
+ {
+  "t": 1796726254514,
+  "via": "fetch",
+  "m": "POST",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"name\":\"Demo Bot Test\",\"street\":\"12 Test Lane\",\"apt\":\"Unit 4B\",\"city\":\"Austin\",\"region\":\"TX\",\"postalCode\":\"78701\",\"phone\":\"5125550143\",\"isDefault\":false}",
+  "s": 200,
+  "rs": "{\"id\":186}"
+ },
+ {
+  "t": 1796726254757,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":185,\"name\":\"Mahir Alam\",\"street\":\"alka\",\"apt\":\"jossore\",\"city\":\"Khulna\",\"region\":\"lahor\",\"postalCode\":\"9210\",\"phone\":\"019312508602\",\"isDefault\":true},{\"id\":134,\"name\":\"Vincent Bruno\",\"street\":\"Kananoher Str. 3\",\"apt\":\"\",\"city\":\"Langenhagen\",\"region\":\"Germany\",\"postalCode\":\"30855\",\"phone\":\"+49  0177 3916880\",\"isDefault\":false},{\"id\":136,\"name\":\"Edward Bulic\",\"street\":\"160 W 97th St, Apt 7D\",\"apt\":\"Apt 7D\",\"city\":\"New York\",\"region\":\"NY\",\"postalCode\":\"10025\",\"phone\":\"+1 6466603963\",\"isDefault\":false},{\"id\":139,\"name\":\"Jacob Inamata\",\"street\":\"9 Vue Terrace\",\"apt\":\"\",\"city\":\"Silverdale\",\"region\":\"Auckland\",\"postalCode\":\"0932\",\"phone\":\"+64 22 529 3686\",\"isDefault\":false},{\"id\":140,\"name\":\"Todd Mulvena\",\"street\":\"3641 North Clearwater Lane\",\"apt\":\"\",\"city\":\"Brookhaven\",\"region\":\" PA\",\"postalCode\":\"19015\",\"phone\":\"302-339-0648\",\"isDefault\":false},{\"id\":152,\"name\":\"Dan Moses\",\"street\":\"213 Hillside One\",\"apt\":\"\",\"city\":\"Dallas\",\"region\":\"PA\",\"postalCode\":\"18612\",\"phone\":\"1 570-690-3438\",\"isDefault\":false},{\"id\":156,\"name\":\"Gus Tarrant\",\"street\":\"4322 McGinn Drive\",\"apt\":\"\",\"city\":\"Little River\",\"region\":\"SC\",\"postalCode\":\"29566\",\"phone\":\"+1 7604094153\",\"isDefault\":false},{\"id\":157,\"name\":\"Travis Andersen\",\"street\":\"668 Peridot Crt\",\"apt\":\"\",\"city\":\"Kelowna\",\"region\":\"British Columbia\",\"postalCode\":\"V1Z 5E7\",\"phone\":\"+1 250 258 3650\",\"isDefault\":false},{\"id\":177,\"name\":\"Jason Duval\",\"street\":\"650 River Rd\",\"apt\":\"6210\",\"city\":\"San Marcos\",\"region\":\" Texas \",\"postalCode\":\"78666…"
+ },
+ {
+  "t": 1796726266034,
+  "via": "fetch",
+  "m": "POST",
+  "u": "/api/v1/customer/order-quotes",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"addressId\":186,\"cartItems\":[{\"productId\":2,\"quantity\":1},{\"productId\":25,\"quantity\":1},{\"productId\":52,\"quantity\":1},{\"productId\":39,\"quantity\":1},{\"productId\":50,\"quantity\":1}]}",
+  "s": 200,
+  "rs": "{\"quoteToken\":\"eyJjdXN0b21lcklkIjo0MzE5LCJhZGRyZXNzSWQiOjE4NiwiY3JlYXRlZEF0IjoxNzk2NzI2MjY2LCJleHBpcmVzQXQiOjE3OTY3OTgyNjYsImxpbmVzIjpbeyJwcm9kdWN0SWQiOjIsInF1YW50aXR5IjoxLCJza3UiOiJUUjEwIiwibmFtZSI6IlRpcnplcGF0aWRlIDEwbWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM0LjAwLCJwcmljZVJldmlzaW9uIjo3fSx7InByb2R1Y3RJZCI6MjUsInF1YW50aXR5IjoxLCJza3UiOiJCQzUiLCJuYW1lIjoiQlBDLTE1NyA1bWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM1LjAwLCJwcmljZVJldmlzaW9uIjo2fSx7InByb2R1Y3RJZCI6MzksInF1YW50aXR5IjoxLCJza3UiOiJDTkQ1IiwibmFtZSI6IkNKQy0xMjk1IHdpdGhvdXQgREFDIDVtZyIsInByb2R1Y3RUeXBlIjoicmVndWxhciIsInVuaXRQcmljZSI6NjYuMDAsInByaWNlUmV2aXNpb24iOjZ9LHsicHJvZHVjdElkIjo1MCwicXVhbnRpdHkiOjEsInNrdSI6IkVUMTAiLCJuYW1lIjoiRXBpdGhhbG9uIDEwbWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM1LjAwLCJwcmljZVJldmlzaW9uIjo1fSx7InByb2R1Y3RJZCI6NTIsInF1YW50aXR5IjoxLCJza3UiOiJOSjEwMCIsIm5hbWUiOiJOQUQrIDEwMG1nIiwicHJvZHVjdFR5cGUiOiJyZWd1bGFyIiwidW5pdFByaWNlIjozMC4wMCwicHJpY2VSZXZpc2lvbiI6NX1dLCJzdWJ0b3RhbCI6MjAwLjAwLCJzaGlwcGluZ0ZlZSI6ODUuMDAsInRvdGFsIjoyODUuMDAsInZlcnNpb24iOjQsIm5vbmNlIjoiMDZjNTQ2OTItZjBiMy00Njk4LTk0M2QtOWU3NGJkZjFkYmVhIiwiY3VzdG9tZXJQcmljZVJldmlzaW9uIjozfQ.-CBRjkwHcPKgG5Fx6pcM4vlnVG2ZXaiRf6isG-VUdYY\",\"items\":[{\"lineTotal\":34.00,\"unitPrice\":34.00,\"productId\":2,\"quantity\":1,\"name\":\"Tirzepatide 10mg\"},{\"lineTotal\":35.00,\"unitPrice\":35.00,\"productId\":25,\"quantity\":1,\"name\":\"BPC-157 5mg\"},{\"lineTotal\":66.00,\"unitPrice\":66.00,\"productId\":39,\"quantity\":1,\"name\":\"CJC-1295 without DAC …"
+ },
+ {
+  "t": 1796726266283,
+  "via": "fetch",
+  "m": "POST",
+  "u": "/api/v1/customer/orders",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"quoteToken\":\"eyJjdXN0b21lcklkIjo0MzE5LCJhZGRyZXNzSWQiOjE4NiwiY3JlYXRlZEF0IjoxNzk2NzI2MjY2LCJleHBpcmVzQXQiOjE3OTY3OTgyNjYsImxpbmVzIjpbeyJwcm9kdWN0SWQiOjIsInF1YW50aXR5IjoxLCJza3UiOiJUUjEwIiwibmFtZSI6IlRpcnplcGF0aWRlIDEwbWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM0LjAwLCJwcmljZVJldmlzaW9uIjo3fSx7InByb2R1Y3RJZCI6MjUsInF1YW50aXR5IjoxLCJza3UiOiJCQzUiLCJuYW1lIjoiQlBDLTE1NyA1bWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM1LjAwLCJwcmljZVJldmlzaW9uIjo2fSx7InByb2R1Y3RJZCI6MzksInF1YW50aXR5IjoxLCJza3UiOiJDTkQ1IiwibmFtZSI6IkNKQy0xMjk1IHdpdGhvdXQgREFDIDVtZyIsInByb2R1Y3RUeXBlIjoicmVndWxhciIsInVuaXRQcmljZSI6NjYuMDAsInByaWNlUmV2aXNpb24iOjZ9LHsicHJvZHVjdElkIjo1MCwicXVhbnRpdHkiOjEsInNrdSI6IkVUMTAiLCJuYW1lIjoiRXBpdGhhbG9uIDEwbWciLCJwcm9kdWN0VHlwZSI6InJlZ3VsYXIiLCJ1bml0UHJpY2UiOjM1LjAwLCJwcmljZVJldmlzaW9uIjo1fSx7InByb2R1Y3RJZCI6NTIsInF1YW50aXR5IjoxLCJza3UiOiJOSjEwMCIsIm5hbWUiOiJOQUQrIDEwMG1nIiwicHJvZHVjdFR5cGUiOiJyZWd1bGFyIiwidW5pdFByaWNlIjozMC4wMCwicHJpY2VSZXZpc2lvbiI6NX1dLCJzdWJ0b3RhbCI6MjAwLjAwLCJzaGlwcGluZ0ZlZSI6ODUuMDAsInRvdGFsIjoyODUuMDAsInZlcnNpb24iOjQsIm5vbmNlIjoiMDZjNTQ2OTItZjBiMy00Njk4LTk0M2QtOWU3NGJkZjFkYmVhIiwiY3VzdG9tZXJQcmljZVJldmlzaW9uIjozfQ.-CBRjkwHcPKgG5Fx6pcM4vlnVG2ZXaiRf6isG-VUdYY\",\"buyerNote\":\"\"}",
+  "s": 200,
+  "rs": "{\"id\":258,\"orderNo\":\"YT12086957\",\"status\":\"pending\",\"paymentStatus\":\"unpaid\",\"buyerNote\":\"\",\"subtotal\":200.00,\"shippingFee\":85.00,\"discountAmount\":0.00,\"grossTotal\":285.00,\"total\":285.00,\"paidAmount\":0.00,\"remainingAmount\":285.00,\"overpaidAmount\":0,\"createdAt\":\"2026-12-08T10:37:46.330806Z\",\"updatedAt\":\"2026-12-08T10:37:46.331532Z\",\"cancelledAt\":null,\"recipientName\":\"Demo Bot Test\",\"fulfillmentSummary\":{\"parcelCount\":0,\"shippedParcelCount\":0,\"receivedParcelCount\":0,\"totalQuantity\":5,\"packedQuantity\":0,\"shippedQuantity\":0,\"receivedQuantity\":0,\"unpackedQuantity\":5,\"packingStatus\":\"none\",\"shippingStatus\":\"none\",\"receiptStatus\":\"none\",\"started\":false},\"items\":[{\"quantity\":1,\"sku\":\"TR10\",\"packedQuantity\":0,\"name\":\"Tirzepatide 10mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}],\"productId\":2,\"unitPrice\":34.00,\"productType\":\"regular\",\"orderItemId\":1753,\"lineTotal\":34.00},{\"quantity\":1,\"sku\":\"BC5\",\"packedQuantity\":0,\"name\":\"BPC-157 5mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":35.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":35.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":35.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":35.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":35.00}],\"productId\":25,\"un…"
+ },
+ {
+  "t": 1796726266550,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/cart",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[],\"subtotal\":0,\"shippingFee\":0,\"shippingConfigured\":true,\"shippingSaving\":null,\"total\":0}"
+ },
+ {
+  "t": 1796726266789,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/payment-channels",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":1,\"name\":\"TRC10/TRC20\",\"currencyCode\":\"USDT/TRX\",\"network\":\"TRON\",\"receivingAddress\":\"TBPCf1hPebZbGjhcuKPzSb7SGtjHVTV8iv\",\"instructions\":\"\",\"additionalRate\":null,\"qrFileUuid\":\"eb7efed4-1085-4243-9f25-2443270313aa\",\"active\":true,\"sortNo\":10},{\"id\":2,\"name\":\"ERC20\",\"currencyCode\":\"USDT/USDC/ETH\",\"network\":\"ETH\",\"receivingAddress\":\"0xa516339135711D8C536246DA3b4Fd8B84e10891f\",\"instructions\":\"\",\"additionalRate\":null,\"qrFileUuid\":\"99aeaa53-5f4c-4ead-b3fc-8436ade11ab3\",\"active\":true,\"sortNo\":10},{\"id\":3,\"name\":\"BTC\",\"currencyCode\":\"BTC\",\"network\":\"BRC20\",\"receivingAddress\":\"bc1q88f5wl0w2s43wrq670ct2z83dkq6j3g6sqqp9x\",\"instructions\":\"\",\"additionalRate\":null,\"qrFileUuid\":\"a523a4e4-f4a4-4f1d-b8f9-2f648adf8e42\",\"active\":true,\"sortNo\":10},{\"id\":4,\"name\":\"Solana\",\"currencyCode\":\"USDT/USDC/SOL\",\"network\":\"SOL\",\"receivingAddress\":\"ArYmNkTD5vMWDbnLTmy9NKpv26hszLp5SYkZDycewLTt\",\"instructions\":\"\",\"additionalRate\":null,\"qrFileUuid\":\"955419a7-64ff-4283-afa7-ed8ec7180f2b\",\"active\":true,\"sortNo\":10}]"
+ },
+ {
+  "t": 1796726267026,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/files/eb7efed4-1085-4243-9f25-2443270313aa/signed-url",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"url\":\"/api/v1/files/eb7efed4-1085-4243-9f25-2443270313aa/content?expires=1796729867&signature=jaYct8Kve3XVcJMb7zhOrCSwzvtLxRNKyPrlIv2h8WE\"}"
+ },
+ {
+  "t": 1796726279100,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/orders?page=1",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":258,\"orderNo\":\"YT12086957\",\"status\":\"pending\",\"paymentStatus\":\"unpaid\",\"buyerNote\":\"\",\"subtotal\":200.00,\"shippingFee\":85.00,\"discountAmount\":0.00,\"grossTotal\":285.00,\"total\":285.00,\"paidAmount\":0.00,\"remainingAmount\":285.00,\"overpaidAmount\":0,\"createdAt\":\"2026-12-08T10:37:46.330806Z\",\"updatedAt\":\"2026-12-08T10:37:46.331532Z\",\"cancelledAt\":null,\"recipientName\":\"Demo Bot Test\",\"fulfillmentSummary\":{\"parcelCount\":0,\"shippedParcelCount\":0,\"receivedParcelCount\":0,\"totalQuantity\":5,\"packedQuantity\":0,\"shippedQuantity\":0,\"receivedQuantity\":0,\"unpackedQuantity\":5,\"packingStatus\":\"none\",\"shippingStatus\":\"none\",\"receiptStatus\":\"none\",\"started\":false},\"items\":[{\"quantity\":1,\"sku\":\"TR10\",\"packedQuantity\":0,\"name\":\"Tirzepatide 10mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}],\"productId\":2,\"unitPrice\":34.00,\"productType\":\"regular\",\"orderItemId\":1753,\"lineTotal\":34.00},{\"quantity\":1,\"sku\":\"BC5\",\"packedQuantity\":0,\"name\":\"BPC-157 5mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":35.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":35.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":35.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":35.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":35.00}],\"product…"
+ },
+ {
+  "t": 1796726279104,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/orders/summary",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"received\":0,\"completed\":0,\"transit\":5,\"payableTotal\":620.00,\"payableOrders\":2,\"pending\":2,\"allOrders\":11,\"pendingShip\":2,\"cancelled\":2}"
+ },
+ {
+  "t": 1796726285113,
+  "via": "xhr",
+  "m": "GET",
+  "u": "http://hermes-dialog-bridge.invalid/?kind=confirm&message=Cancel+YT12086957%3F&default_prompt=",
+  "hd": {},
+  "b": null
+ },
+ {
+  "t": 1796726301167,
+  "via": "fetch",
+  "m": "POST",
+  "u": "/api/v1/customer/orders/258/cancel",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo",
+   "content-type": "application/json"
+  },
+  "b": "{\"reason\":\"Cancelled from customer order desk\",\"expectedUpdatedAt\":\"2026-12-08T10:37:46.331532Z\"}",
+  "s": 200,
+  "rs": "{\"id\":258,\"orderNo\":\"YT12086957\",\"status\":\"cancelled\",\"paymentStatus\":\"unpaid\",\"buyerNote\":\"\",\"subtotal\":200.00,\"shippingFee\":85.00,\"discountAmount\":0.00,\"grossTotal\":285.00,\"total\":285.00,\"paidAmount\":0.00,\"remainingAmount\":0,\"overpaidAmount\":0,\"createdAt\":\"2026-12-08T10:37:46.330806Z\",\"updatedAt\":\"2026-12-08T10:38:21.218146Z\",\"cancelledAt\":\"2026-12-08T10:38:21.217564Z\",\"recipientName\":\"Demo Bot Test\",\"fulfillmentSummary\":{\"parcelCount\":0,\"shippedParcelCount\":0,\"receivedParcelCount\":0,\"totalQuantity\":5,\"packedQuantity\":0,\"shippedQuantity\":0,\"receivedQuantity\":0,\"unpackedQuantity\":5,\"packingStatus\":\"none\",\"shippingStatus\":\"none\",\"receiptStatus\":\"none\",\"started\":false},\"items\":[{\"quantity\":1,\"sku\":\"TR10\",\"packedQuantity\":0,\"name\":\"Tirzepatide 10mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}],\"productId\":2,\"unitPrice\":34.00,\"productType\":\"regular\",\"orderItemId\":1753,\"lineTotal\":34.00},{\"quantity\":1,\"sku\":\"BC5\",\"packedQuantity\":0,\"name\":\"BPC-157 5mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":35.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":35.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":35.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":35.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":35.0…"
+ },
+ {
+  "t": 1796726301423,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/orders?page=1",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"items\":[{\"id\":258,\"orderNo\":\"YT12086957\",\"status\":\"cancelled\",\"paymentStatus\":\"unpaid\",\"buyerNote\":\"\",\"subtotal\":200.00,\"shippingFee\":85.00,\"discountAmount\":0.00,\"grossTotal\":285.00,\"total\":285.00,\"paidAmount\":0.00,\"remainingAmount\":0,\"overpaidAmount\":0,\"createdAt\":\"2026-12-08T10:37:46.330806Z\",\"updatedAt\":\"2026-12-08T10:38:21.218146Z\",\"cancelledAt\":\"2026-12-08T10:38:21.217564Z\",\"recipientName\":\"Demo Bot Test\",\"fulfillmentSummary\":{\"parcelCount\":0,\"shippedParcelCount\":0,\"receivedParcelCount\":0,\"totalQuantity\":5,\"packedQuantity\":0,\"shippedQuantity\":0,\"receivedQuantity\":0,\"unpackedQuantity\":5,\"packingStatus\":\"none\",\"shippingStatus\":\"none\",\"receiptStatus\":\"none\",\"started\":false},\"items\":[{\"quantity\":1,\"sku\":\"TR10\",\"packedQuantity\":0,\"name\":\"Tirzepatide 10mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":34.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":34.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":34.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":34.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitPrice\":34.00}],\"productId\":2,\"unitPrice\":34.00,\"productType\":\"regular\",\"orderItemId\":1753,\"lineTotal\":34.00},{\"quantity\":1,\"sku\":\"BC5\",\"packedQuantity\":0,\"name\":\"BPC-157 5mg\",\"quantityPrices\":[{\"minQuantity\":1,\"maxQuantity\":19,\"unitPrice\":35.00},{\"minQuantity\":20,\"maxQuantity\":49,\"unitPrice\":35.00},{\"minQuantity\":50,\"maxQuantity\":99,\"unitPrice\":35.00},{\"minQuantity\":100,\"maxQuantity\":249,\"unitPrice\":35.00},{\"minQuantity\":250,\"maxQuantity\":null,\"unitP…"
+ },
+ {
+  "t": 1796726301425,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/orders/summary",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "{\"received\":0,\"completed\":0,\"transit\":5,\"payableTotal\":335.00,\"payableOrders\":1,\"pending\":1,\"allOrders\":11,\"pendingShip\":2,\"cancelled\":3}"
+ },
+ {
+  "t": 1796726307800,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":185,\"name\":\"Mahir Alam\",\"street\":\"alka\",\"apt\":\"jossore\",\"city\":\"Khulna\",\"region\":\"lahor\",\"postalCode\":\"9210\",\"phone\":\"019312508602\",\"isDefault\":true},{\"id\":134,\"name\":\"Vincent Bruno\",\"street\":\"Kananoher Str. 3\",\"apt\":\"\",\"city\":\"Langenhagen\",\"region\":\"Germany\",\"postalCode\":\"30855\",\"phone\":\"+49  0177 3916880\",\"isDefault\":false},{\"id\":136,\"name\":\"Edward Bulic\",\"street\":\"160 W 97th St, Apt 7D\",\"apt\":\"Apt 7D\",\"city\":\"New York\",\"region\":\"NY\",\"postalCode\":\"10025\",\"phone\":\"+1 6466603963\",\"isDefault\":false},{\"id\":139,\"name\":\"Jacob Inamata\",\"street\":\"9 Vue Terrace\",\"apt\":\"\",\"city\":\"Silverdale\",\"region\":\"Auckland\",\"postalCode\":\"0932\",\"phone\":\"+64 22 529 3686\",\"isDefault\":false},{\"id\":140,\"name\":\"Todd Mulvena\",\"street\":\"3641 North Clearwater Lane\",\"apt\":\"\",\"city\":\"Brookhaven\",\"region\":\" PA\",\"postalCode\":\"19015\",\"phone\":\"302-339-0648\",\"isDefault\":false},{\"id\":152,\"name\":\"Dan Moses\",\"street\":\"213 Hillside One\",\"apt\":\"\",\"city\":\"Dallas\",\"region\":\"PA\",\"postalCode\":\"18612\",\"phone\":\"1 570-690-3438\",\"isDefault\":false},{\"id\":156,\"name\":\"Gus Tarrant\",\"street\":\"4322 McGinn Drive\",\"apt\":\"\",\"city\":\"Little River\",\"region\":\"SC\",\"postalCode\":\"29566\",\"phone\":\"+1 7604094153\",\"isDefault\":false},{\"id\":157,\"name\":\"Travis Andersen\",\"street\":\"668 Peridot Crt\",\"apt\":\"\",\"city\":\"Kelowna\",\"region\":\"British Columbia\",\"postalCode\":\"V1Z 5E7\",\"phone\":\"+1 250 258 3650\",\"isDefault\":false},{\"id\":177,\"name\":\"Jason Duval\",\"street\":\"650 River Rd\",\"apt\":\"6210\",\"city\":\"San Marcos\",\"region\":\" Texas \",\"postalCode\":\"78666…"
+ },
+ {
+  "t": 1796726318967,
+  "via": "fetch",
+  "m": "DELETE",
+  "u": "/api/v1/customer/addresses/186",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": ""
+ },
+ {
+  "t": 1796726319207,
+  "via": "fetch",
+  "m": "GET",
+  "u": "/api/v1/customer/addresses",
+  "hd": {
+   "accept": "application/json",
+   "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJYdSIsImF1ZCI6WyJjdXN0b21lciJdLCJzdWIiOiJ1c2VyOjQzMTkiLCJ1c2VyVHlwZSI6ImN1c3RvbWVyIiwiYXV0aFZlcnNpb24iOjAsIm1lcmNoYW50SWQiOjEsImlhdCI6MTc5NjcyNjA5OCwiZXhwIjoxNzk5MzE4MDk4fQ.w-VZG14fXH54sVwal2QUwl3h_6k69tVgLoH2qRalsxo"
+  },
+  "b": null,
+  "s": 200,
+  "rs": "[{\"id\":185,\"name\":\"Mahir Alam\",\"street\":\"alka\",\"apt\":\"jossore\",\"city\":\"Khulna\",\"region\":\"lahor\",\"postalCode\":\"9210\",\"phone\":\"019312508602\",\"isDefault\":true},{\"id\":134,\"name\":\"Vincent Bruno\",\"street\":\"Kananoher Str. 3\",\"apt\":\"\",\"city\":\"Langenhagen\",\"region\":\"Germany\",\"postalCode\":\"30855\",\"phone\":\"+49  0177 3916880\",\"isDefault\":false},{\"id\":136,\"name\":\"Edward Bulic\",\"street\":\"160 W 97th St, Apt 7D\",\"apt\":\"Apt 7D\",\"city\":\"New York\",\"region\":\"NY\",\"postalCode\":\"10025\",\"phone\":\"+1 6466603963\",\"isDefault\":false},{\"id\":139,\"name\":\"Jacob Inamata\",\"street\":\"9 Vue Terrace\",\"apt\":\"\",\"city\":\"Silverdale\",\"region\":\"Auckland\",\"postalCode\":\"0932\",\"phone\":\"+64 22 529 3686\",\"isDefault\":false},{\"id\":140,\"name\":\"Todd Mulvena\",\"street\":\"3641 North Clearwater Lane\",\"apt\":\"\",\"city\":\"Brookhaven\",\"region\":\" PA\",\"postalCode\":\"19015\",\"phone\":\"302-339-0648\",\"isDefault\":false},{\"id\":152,\"name\":\"Dan Moses\",\"street\":\"213 Hillside One\",\"apt\":\"\",\"city\":\"Dallas\",\"region\":\"PA\",\"postalCode\":\"18612\",\"phone\":\"1 570-690-3438\",\"isDefault\":false},{\"id\":156,\"name\":\"Gus Tarrant\",\"street\":\"4322 McGinn Drive\",\"apt\":\"\",\"city\":\"Little River\",\"region\":\"SC\",\"postalCode\":\"29566\",\"phone\":\"+1 7604094153\",\"isDefault\":false},{\"id\":157,\"name\":\"Travis Andersen\",\"street\":\"668 Peridot Crt\",\"apt\":\"\",\"city\":\"Kelowna\",\"region\":\"British Columbia\",\"postalCode\":\"V1Z 5E7\",\"phone\":\"+1 250 258 3650\",\"isDefault\":false},{\"id\":177,\"name\":\"Jason Duval\",\"street\":\"650 River Rd\",\"apt\":\"6210\",\"city\":\"San Marcos\",\"region\":\" Texas \",\"postalCode\":\"78666…"
+ }
+]

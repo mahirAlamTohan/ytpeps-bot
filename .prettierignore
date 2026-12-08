@@ -1,0 +1,7 @@
+node_modules
+.next
+data
+drizzle
+docs/captures
+package-lock.json
+*.md

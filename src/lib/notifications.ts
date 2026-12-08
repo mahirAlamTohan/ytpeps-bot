@@ -1,0 +1,75 @@
+import { desc, eq, isNull, sql } from 'drizzle-orm';
+import { db } from '@/lib/db';
+import { notifications } from '@/lib/db/schema';
+
+export type NotificationKind = 'tracking' | 'rejected' | 'order' | 'status' | 'sync' | 'system';
+export type NotificationLevel = 'info' | 'success' | 'warning' | 'danger';
+
+export type Notification = {
+  id: number;
+  at: string;
+  kind: string;
+  level: string;
+  title: string;
+  detail: string | null;
+  href: string | null;
+  orderNo: string | null;
+  readAt: string | null;
+};
+
+/** Best effort — an alert must never break the job that produced it. */
+export function notify(input: {
+  kind: NotificationKind;
+  title: string;
+  level?: NotificationLevel;
+  detail?: string;
+  href?: string;
+  orderNo?: string;
+}): void {
+  try {
+    db.insert(notifications)
+      .values({
+        at: new Date().toISOString(),
+        kind: input.kind,
+        level: input.level ?? 'info',
+        title: input.title.slice(0, 200),
+        detail: input.detail?.slice(0, 1000) ?? null,
+        href: input.href ?? null,
+        orderNo: input.orderNo ?? null,
+      })
+      .run();
+  } catch (err) {
+    console.error('[notify] could not write notification:', err instanceof Error ? err.message : err);
+  }
+}
+
+export function listNotifications(limit = 50): Notification[] {
+  return db.select().from(notifications).orderBy(desc(notifications.id)).limit(limit).all();
+}
+
+export function unreadCount(): number {
+  return (
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(notifications)
+      .where(isNull(notifications.readAt))
+      .get()?.n ?? 0
+  );
+}
+
+export function markAllRead(): number {
+  return db.update(notifications).set({ readAt: new Date().toISOString() }).where(isNull(notifications.readAt)).run()
+    .changes;
+}
+
+export function pruneNotifications(days: number): number {
+  const cutoff = new Date(Date.now() - Math.max(1, days) * 86_400_000).toISOString();
+  return db
+    .delete(notifications)
+    .where(sql`${notifications.at} < ${cutoff} AND ${notifications.readAt} IS NOT NULL`)
+    .run().changes;
+}
+
+export function markRead(id: number): void {
+  db.update(notifications).set({ readAt: new Date().toISOString() }).where(eq(notifications.id, id)).run();
+}
