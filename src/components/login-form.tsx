@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="w-full max-w-[340px]">
       <input type="hidden" name="next" value={next} />
-      <label className="micro mb-1 block" htmlFor="password">
+      <label className="micro mb-1 block text-front-200" htmlFor="password">
         password
       </label>
       <div className="flex items-center gap-2 rounded-md border border-base-300 bg-base-100 px-2.5 focus-within:border-primary-400">
@@ -36,7 +36,7 @@ export function LoginForm({ next }: { next: string }) {
         <IconArrowRight size={13} />
       </button>
 
-      <p className={`mt-2 min-h-[16px] text-[11px] ${state.message ? 'text-danger' : 'text-front-300'}`}>
+      <p className={`mt-2 min-h-[16px] text-[11px] ${state.message ? 'text-danger' : 'text-front-200'}`}>
         {state.message || 'One password for the whole desk.'}
       </p>
     </form>
