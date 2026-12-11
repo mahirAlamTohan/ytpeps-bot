@@ -152,12 +152,6 @@ export async function runDueJobs(force: JobId[] = []): Promise<JobResult[]> {
     kvSet(LAST_KEY[job.id], startedAt);
     try {
       if (job.id === 'sync') {
-        if (process.env.DEMO_MODE !== 'false') {
-          // Demo mode has no store credentials; polling would only produce a
-          // failure alert every interval.
-          out.push({ id: job.id, ok: true, skipped: true, message: 'demo mode — store sync disabled' });
-          continue;
-        }
         const r = await runSync('cron');
         out.push({
           id: job.id,

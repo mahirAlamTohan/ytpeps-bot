@@ -15,6 +15,8 @@ export const products = sqliteTable(
     categoryId: integer('category_id'),
     price: real('price').notNull(),
     stock: integer('stock').notNull().default(0),
+    /** 0 once the store stops listing it — keeps history, hides it from the picker. */
+    available: integer('available').notNull().default(1),
     tiers: text('tiers'), // JSON [{min,max,unitPrice}]
     syncedAt: text('synced_at').notNull(),
   },
@@ -187,7 +189,7 @@ export const kv = sqliteTable('kv', {
 
 /**
  * Operator-editable configuration. Everything that is not a boot-time runtime
- * switch (DEMO_MODE, ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY)
+ * switch (ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY, APP_PASSWORD)
  * lives here and is edited from /settings or /crons. Passwords live in
  * `profiles` and are AES-sealed there.
  */

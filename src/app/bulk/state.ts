@@ -18,8 +18,6 @@ export type BulkState = {
   lines?: BulkLine[];
   totals?: { subtotal: number; shipping: number; total: number };
   orderNo?: string;
-  /** true when nothing left the machine (no store connection) */
-  demo?: boolean;
   /** which saved store login was used */
   profileLabel?: string;
 };

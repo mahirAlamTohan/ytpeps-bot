@@ -3,7 +3,9 @@
 import { db } from '@/lib/db';
 import { products, profiles } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
-import { getClient, ApiError } from '@/lib/ytpeps/client';
+import { getClient } from '@/lib/ytpeps/client';
+import { describeStoreError } from '@/lib/ytpeps/errors';
+import { mapLimit } from '@/lib/async';
 import { parseBulkOrder, resolveItems, suggestProducts } from '@/lib/parse-order.mjs';
 import { credentialsFor, markUsed } from '@/lib/profiles';
 import { recallOrder, rememberOrder, withOrderQueue } from '@/lib/order-queue';
@@ -21,14 +23,7 @@ export async function submitBulkOrder(prev: BulkState, formData: FormData): Prom
     // Anything that escapes the happy path (bad key, store down mid-flight,
     // a store payload we cannot parse) becomes a message next to the user's
     // paste — never a crashed page that throws the paste away.
-    const message =
-      err instanceof ApiError
-        ? err.status
-          ? `Store rejected it: ${err.status} ${err.body.slice(0, 200)}`
-          : err.message
-        : err instanceof Error
-          ? err.message
-          : 'Something went wrong.';
+    const message = describeStoreError(err);
     logActivity({ kind: 'order_failed', level: 'danger', title: 'Order action failed', detail: message });
     return { status: 'error', message, warnings: [] };
   }
@@ -50,19 +45,33 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
 
   // Resolve identifiers against the local mirror first: it is the fastest failure
   // and the clearest error ("TSM10 is not a product") before anyone touches the store.
-  const catalogue = db.select().from(products).all();
+  const allProducts = db.select().from(products).all();
+  const catalogue = allProducts.filter((p) => p.available === 1);
   const resolved = resolveItems(parsed.items, catalogue);
   const unknown = resolved.filter((i) => !i.product);
   if (unknown.length) {
-    const detail = unknown
-      .map((u) => {
-        const near = suggestProducts(u.sku, catalogue);
-        return near.length ? `${u.sku} (did you mean ${near.join(' / ')}?)` : u.sku;
-      })
-      .join(', ');
+    // A product the store stopped selling is a different sentence from a typo.
+    const delisted = allProducts.filter((p) => p.available === 0);
+    const retired = unknown.filter((u) => delisted.some((p) => p.sku.toLowerCase() === u.sku.toLowerCase()));
+    const typos = unknown.filter((u) => !retired.some((r) => r === u));
+    const parts: string[] = [];
+    if (retired.length) {
+      parts.push(
+        `${retired.map((r) => r.sku).join(', ')} ${retired.length === 1 ? 'is' : 'are'} no longer sold by the store — take ${retired.length === 1 ? 'it' : 'them'} out of the paste`,
+      );
+    }
+    if (typos.length) {
+      const detail = typos
+        .map((u) => {
+          const near = suggestProducts(u.sku, catalogue);
+          return near.length ? `${u.sku} (did you mean ${near.join(' / ')}?)` : u.sku;
+        })
+        .join(', ');
+      parts.push(`not in the catalogue: ${detail}`);
+    }
     return {
       status: 'error',
-      message: `Not in the catalogue: ${detail}`,
+      message: parts.join('; ').replace(/^./, (c) => c.toUpperCase()),
       warnings: parsed.warnings,
       address: parsed.address,
     };
@@ -82,35 +91,9 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     };
   });
 
-  // Demo mode — nothing leaves the machine. Flip DEMO_MODE=false once the store
-  // credentials exist and you actually want live orders.
   const profileIdRaw = Number(formData.get('profileId') ?? 0);
   const profile = profileIdRaw ? db.select().from(profiles).where(eq(profiles.id, profileIdRaw)).get() : null;
   const profileLabel = profile?.label ?? 'no profile';
-
-  if (process.env.DEMO_MODE !== 'false') {
-    const subtotal = Number(lines.reduce((sum, l) => sum + l.lineTotal, 0).toFixed(2));
-    const shipping = subtotal >= 600.01 ? 0 : 85;
-    const demoNo = `DEMO-${Date.now().toString(36).toUpperCase()}`;
-    logActivity({
-      kind: 'order',
-      level: 'info',
-      title: `Demo quote ${demoNo}`,
-      detail: `${parsed.address.name} — ${lines.length} line${lines.length === 1 ? '' : 's'}, $${(subtotal + shipping).toFixed(2)} as ${profileLabel}. Nothing sent to the store.`,
-      meta: { demoNo, recipient: parsed.address.name, lines: lines.map((l) => `${l.sku} x${l.qty}`) },
-    });
-    return {
-      status: 'quoted',
-      demo: true,
-      message: `Demo quote as ${profileLabel}. The store is not connected — no address, cart or order was created.`,
-      warnings: parsed.warnings,
-      address: parsed.address,
-      lines,
-      totals: { subtotal, shipping, total: Number((subtotal + shipping).toFixed(2)) },
-      orderNo: demoNo,
-      profileLabel,
-    };
-  }
 
   const creds = profile
     ? credentialsFor(profile.id)
@@ -191,7 +174,7 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     }
 
     await api.clearCart();
-    for (const line of lines) await api.setCartItem(line.productId, line.qty);
+    await mapLimit(lines, 6, (line) => api.setCartItem(line.productId, line.qty));
 
     const quote = await api.quote(
       shipToId,
@@ -247,15 +230,10 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
       profileLabel,
     };
   } catch (err) {
+    // Leave the store exactly as we found it: no orphan address, no half-filled cart.
     if (createdAddressId) await api.deleteAddress(createdAddressId).catch(() => undefined);
-    const message =
-      err instanceof ApiError
-        ? err.status === 429
-          ? 'The store is rate-limiting requests (429). Nothing was placed — wait a minute and submit again.'
-          : err.status >= 500
-            ? `The store is not answering properly (${err.status}). Nothing was placed — try again shortly.`
-            : `Store rejected it: ${err.status} ${err.body.slice(0, 160)}`
-        : (err as Error).message;
+    await api.clearCart().catch(() => undefined);
+    const message = describeStoreError(err, new Map(lines.map((l) => [l.productId, l.sku])));
     logActivity({
       kind: 'order_failed',
       level: 'danger',

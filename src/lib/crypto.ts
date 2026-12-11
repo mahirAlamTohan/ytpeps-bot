@@ -12,9 +12,9 @@ const KEY_SALT = 'pilljot.credentials.v1';
 function key(): Buffer {
   const secret = process.env.CREDENTIALS_KEY;
   if (!secret || secret.length < 16) {
-    // Dev fallback so the app runs out of the box; production must set it.
-    if (process.env.NODE_ENV === 'production' && process.env.DEMO_MODE === 'false') {
-      throw new Error('CREDENTIALS_KEY is required when DEMO_MODE is false');
+    // Development convenience only; a production build refuses to guess.
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CREDENTIALS_KEY is required in production');
     }
     return scryptSync('pilljot-dev-key-not-secret', KEY_SALT, 32);
   }

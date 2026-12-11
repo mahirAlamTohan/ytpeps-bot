@@ -26,6 +26,11 @@ if (!g.__sqlite) {
   sqlite.pragma('synchronous = NORMAL');
   sqlite.pragma('busy_timeout = 5000');
   sqlite.pragma('foreign_keys = ON');
+  // No migration tool on a $10 box: columns are added here, idempotently.
+  const columns = sqlite.prepare('pragma table_info(products)').all() as { name: string }[];
+  if (!columns.some((c) => c.name === 'available')) {
+    sqlite.exec('alter table products add column available integer not null default 1');
+  }
   g.__sqlite = sqlite;
   g.__db = drizzle(sqlite, { schema });
 }

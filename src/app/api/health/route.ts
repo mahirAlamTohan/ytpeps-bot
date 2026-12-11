@@ -31,7 +31,6 @@ export async function GET() {
     counts: { products: p, orders: o },
     lastSync: last ? { at: last.finishedAt ?? last.startedAt, ok: last.ok } : null,
     configured: {
-      demo: process.env.DEMO_MODE !== 'false',
       ordersEnabled: process.env.ALLOW_ORDERS === 'true',
       gate: process.env.APP_PASSWORD ? 'on' : 'off',
       // A store password sealed with a different key cannot be opened; say it

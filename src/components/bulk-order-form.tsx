@@ -45,17 +45,18 @@ function addressBlock(a: Address) {
 
 export function BulkOrderForm({
   catalogue,
+  retired = [],
   profiles,
   addressBook,
-  demo,
   ordersEnabled,
   exampleText,
   freight,
 }: {
   catalogue: Catalogue[];
+  /** SKUs the store stopped selling — kept out of the parse so the ledger can say why. */
+  retired?: string[];
   profiles: Profile[];
   addressBook: Address[];
-  demo: boolean;
   ordersEnabled: boolean;
   exampleText: string;
   freight: { fee: number; freeAt: number };
@@ -73,6 +74,7 @@ export function BulkOrderForm({
   const [state, formAction, pending] = useActionState<BulkState, FormData>(submitBulkOrder, initialState);
 
   const parsed = useMemo(() => (text.trim() ? parseBulkOrder(text) : null), [text]);
+  const retiredKeys = useMemo(() => new Set(retired.map((sku) => sku.toLowerCase())), [retired]);
 
   // Resolution lives in the parser module so the preview and the server action
   // can never disagree about what "MT2" or "Retatrutide 30mg" means.
@@ -300,10 +302,19 @@ export function BulkOrderForm({
                           l.product.name
                         ) : (
                           <>
-                            no match
-                            {l.near.length ? (
-                              <span className="ml-1.5 text-front-300">— did you mean {l.near.join(' / ')}?</span>
-                            ) : null}
+                            {retiredKeys.has(l.sku.toLowerCase()) ? (
+                              <>
+                                no longer sold
+                                <span className="ml-1.5 text-front-300">— take it out of the paste</span>
+                              </>
+                            ) : (
+                              <>
+                                no match
+                                {l.near.length ? (
+                                  <span className="ml-1.5 text-front-300">— did you mean {l.near.join(' / ')}?</span>
+                                ) : null}
+                              </>
+                            )}
                           </>
                         )}
                         {l.product && l.product.stock <= 0 ? (
@@ -340,23 +351,11 @@ export function BulkOrderForm({
         {state.status !== 'idle' ? (
           <div
             className={`flex animate-[fade-in_180ms_ease-out] flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-base-300 px-4 py-2 text-[11px] ${
-              state.status === 'error'
-                ? 'text-danger'
-                : state.demo
-                  ? 'text-info'
-                  : state.status === 'quoted'
-                    ? 'text-warning'
-                    : 'text-success'
+              state.status === 'error' ? 'text-danger' : state.status === 'quoted' ? 'text-warning' : 'text-success'
             }`}
           >
             <span className="micro">
-              {state.status === 'error'
-                ? 'rejected'
-                : state.demo
-                  ? 'demo'
-                  : state.status === 'quoted'
-                    ? 'quoted'
-                    : 'placed'}
+              {state.status === 'error' ? 'rejected' : state.status === 'quoted' ? 'quoted' : 'placed'}
             </span>
             {state.orderNo ? <span className="tabular text-front-100">{state.orderNo}</span> : null}
             <span className={state.status === 'error' ? 'text-danger' : 'text-front-200'}>{state.message}</span>
@@ -433,8 +432,6 @@ export function BulkOrderForm({
                     <>
                       <Spinner /> working
                     </>
-                  ) : demo ? (
-                    'Simulate order'
                   ) : ordersEnabled ? (
                     'Place order'
                   ) : (
@@ -443,11 +440,9 @@ export function BulkOrderForm({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-[240px]">
-                {demo
-                  ? 'Prices are computed locally. Nothing is sent to the store.'
-                  : ordersEnabled
-                    ? 'Creates the address, fills the cart and places the order on the store.'
-                    : 'Ordering is off (ALLOW_ORDERS=false) — this prices the order against the live store without placing it.'}
+                {ordersEnabled
+                  ? 'Creates the address, fills the cart and places the order on the store.'
+                  : 'Ordering is off (ALLOW_ORDERS=false) — this prices the order against the live store without placing it.'}
               </TooltipContent>
             </Tooltip>
           </div>

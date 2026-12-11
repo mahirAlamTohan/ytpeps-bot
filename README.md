@@ -95,9 +95,15 @@ Three things stand between a paste and a real order:
   control; the action re-checks both fields before calling the store, then
   mirrors the new status immediately.
 
+The catalogue mirror carries `available`: anything the store stops listing is
+flagged on the next sync, drops out of the picker and gets its own line in the
+ledger (*"NMA — no longer sold — take it out of the paste"*) instead of a vague
+"no match".
+
 Store edge cases get sentences rather than status dumps: `429` → *"the store is
 rate-limiting requests, nothing was placed — wait a minute"*, `5xx` →
-*"the store is not answering properly, nothing was placed"*, `409
+*"the store is not answering properly, nothing was placed"*, `INVALID_ADDRESS` →
+*"the store rejected the address: postal code or phone format is invalid"*, `409
 INSUFFICIENT_STOCK` → the store's own message, and every store call has a 20 s
 timeout so a silent stall cannot wedge the queue.
 

@@ -6,6 +6,7 @@
 import { db } from '@/lib/db';
 import { kv } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { mapLimit } from '@/lib/async';
 import { getSetting } from '@/lib/settings';
 import { credentialsFor, defaultProfileId } from '@/lib/profiles';
 
@@ -245,9 +246,7 @@ export class YtpepsClient {
     return this.request<null>(`/cart/items/${productId}`, { method: 'DELETE' });
   }
   clearCart() {
-    return this.cart().then(async (c) => {
-      for (const item of c.items) await this.removeCartItem(item.productId);
-    });
+    return this.cart().then((c) => mapLimit(c.items, 6, (item) => this.removeCartItem(item.productId)));
   }
 
   addresses() {

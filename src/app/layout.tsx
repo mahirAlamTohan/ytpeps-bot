@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh bg-base-100 text-front-100">
         <AppShell
-          demo={process.env.DEMO_MODE !== 'false'}
+          ordersEnabled={process.env.ALLOW_ORDERS === 'true'}
           profileLabel={activeProfile}
           unread={unread}
           authEnabled={authConfigured()}

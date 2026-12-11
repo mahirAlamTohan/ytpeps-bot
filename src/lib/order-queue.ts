@@ -36,13 +36,7 @@ function tryAcquire(): boolean {
   const existing = db.select().from(kv).where(eq(kv.key, LOCK_KEY)).get();
   if (existing) return false;
 
-  return (
-    db
-      .insert(kv)
-      .values({ key: LOCK_KEY, value: at, updatedAt: at })
-      .onConflictDoNothing()
-      .run().changes > 0
-  );
+  return db.insert(kv).values({ key: LOCK_KEY, value: at, updatedAt: at }).onConflictDoNothing().run().changes > 0;
 }
 
 function touch(): void {

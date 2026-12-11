@@ -7,7 +7,7 @@ import { DEFAULTS } from '@/lib/settings-schema';
  * (or /crons for the schedules).
  *
  * Only boot-time runtime switches stay in the environment:
- *   DEMO_MODE, ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY
+ *   ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY, APP_PASSWORD
  * Store passwords are the one encrypted thing, and they live in `profiles`.
  */
 

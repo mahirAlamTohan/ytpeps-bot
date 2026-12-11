@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { addresses, products } from '@/lib/db/schema';
 import { listProfiles } from '@/lib/profiles';
@@ -10,7 +11,15 @@ export default function NewOrderPage() {
   const catalogue = db
     .select({ id: products.id, sku: products.sku, name: products.name, price: products.price, stock: products.stock })
     .from(products)
+    .where(eq(products.available, 1))
     .all();
+
+  const retired = db
+    .select({ sku: products.sku })
+    .from(products)
+    .where(eq(products.available, 0))
+    .all()
+    .map((r) => r.sku);
 
   const addressBook = db
     .select({
@@ -29,10 +38,9 @@ export default function NewOrderPage() {
     .all();
 
   const profiles = listProfiles();
-  const demo = process.env.DEMO_MODE !== 'false';
   // In development the built-in fallback key still opens the row, so this only
   // warns where it will actually fail.
-  const credentialsMissing = process.env.NODE_ENV === 'production' && !demo && !process.env.CREDENTIALS_KEY;
+  const credentialsMissing = process.env.NODE_ENV === 'production' && !process.env.CREDENTIALS_KEY;
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 pt-6">
@@ -57,9 +65,9 @@ export default function NewOrderPage() {
 
       <BulkOrderForm
         catalogue={catalogue}
+        retired={retired}
         profiles={profiles}
         addressBook={addressBook}
-        demo={demo}
         ordersEnabled={process.env.ALLOW_ORDERS === 'true'}
         exampleText={getSetting('order.exampleText')}
         freight={freightRules()}

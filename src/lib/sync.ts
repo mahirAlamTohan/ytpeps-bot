@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { orders, orderItems, parcels, parcelEvents, products, syncRuns } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, notInArray } from 'drizzle-orm';
 import { getClient, type YtpepsOrder } from '@/lib/ytpeps/client';
 import { extractTracking } from '@/lib/tracking.mjs';
 import { logActivity } from '@/lib/activity';
@@ -23,6 +23,7 @@ async function syncProducts(): Promise<number> {
           categoryId: p.categoryId,
           price: p.price,
           stock: p.stock,
+          available: 1,
           tiers: JSON.stringify(p.quantityPrices ?? []),
           syncedAt: ts,
         })
@@ -35,11 +36,21 @@ async function syncProducts(): Promise<number> {
             categoryId: p.categoryId,
             price: p.price,
             stock: p.stock,
+            available: 1,
             tiers: JSON.stringify(p.quantityPrices ?? []),
             syncedAt: ts,
           },
         })
         .run();
+    }
+    // Anything the store no longer lists disappears from the picker but stays in
+    // the table, so old orders still resolve their names.
+    const keep = list.map((p) => p.id);
+    const gone = keep.length
+      ? tx.select({ id: products.id }).from(products).where(notInArray(products.id, keep)).all()
+      : [];
+    for (const row of gone) {
+      tx.update(products).set({ available: 0, stock: 0 }).where(eq(products.id, row.id)).run();
     }
   });
   return list.length;

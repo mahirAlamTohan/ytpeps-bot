@@ -11,7 +11,7 @@ import {
   IconBell,
   IconPill,
 } from '@tabler/icons-react';
-import { Settings2, Info } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { useLinkStatus } from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Spinner } from '@/components/spinner';
@@ -42,13 +42,13 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({
   children,
-  demo,
+  ordersEnabled,
   profileLabel,
   unread = 0,
   authEnabled = false,
 }: {
   children: React.ReactNode;
-  demo: boolean;
+  ordersEnabled: boolean;
   profileLabel?: string | null;
   unread?: number;
   authEnabled?: boolean;
@@ -103,19 +103,6 @@ export function AppShell({
 
             {/* right cluster */}
             <div className="ml-auto flex items-center gap-2 md:ml-0">
-              {demo ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="hidden items-center gap-1.5 rounded-md border border-info/40 bg-info-bg px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-info sm:flex">
-                      <Info className="size-3" /> demo
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-[240px]">
-                    Quotes are computed locally. Nothing is sent to ytpeps.com and no order is created.
-                  </TooltipContent>
-                </Tooltip>
-              ) : null}
-
               {profileLabel ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -208,7 +195,9 @@ export function AppShell({
                   </button>
                 </form>
               ) : null}
-              <span className="tabular">{demo ? 'demo mode' : 'live mode'}</span>
+              <span className={`tabular ${ordersEnabled ? 'text-success' : 'text-front-300'}`}>
+                {ordersEnabled ? 'live orders' : 'quotes only'}
+              </span>
             </span>
           </div>
         </footer>
