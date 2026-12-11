@@ -72,6 +72,44 @@ session behaviour, `scripts/test-parse.mjs` for hostile pastes, both wired into
 | 10 kB "SKU" | rejected (identifiers are capped at 80 chars) |
 | emoji / accents / CRLF / tabs | survive the round trip |
 
+## Scenarios (states, not attacks)
+
+`scripts/scenarios.mjs` runs these against a **copy** of the database, restoring
+whatever it changes:
+
+| Scenario | Expected |
+|---|---|
+| A store profile is deleted after it placed orders | the order stays listed and keeps the label recorded at placement |
+| No profiles configured | the order page renders and says a store login is needed |
+| Catalogue never synced | the order page renders and points at the sync |
+| Store unreachable | sync reports failure, alert is `danger`, `/api/health` shows `lastSync.ok: false` |
+| Two forced syncs at once | one runs, the other answers `already running` |
+| Unknown notification kind in the DB | renders with the neutral tone, no page error |
+| Settings write during a sync | succeeds inside the busy timeout (WAL) |
+
+Browser-verified (not scriptable over HTTP):
+
+| Scenario | Expected |
+|---|---|
+| Session expires while the order form is open | goes to `/login?next=/orders/new`, **no** error page, paste parked in `sessionStorage` and restored after sign-in |
+| Double-click the primary action | the button is disabled while pending; one action runs |
+| 150-character recipient name, 300-character product name | row clamps to two lines, full value on hover, page never scrolls sideways |
+| `sessionStorage`/`localStorage` poisoned (`theme=nonsense`, `dismissed-event=abc`) | app renders, theme falls back, strip still shows |
+| Notification filter with no matches | "Nothing in this filter." |
+
+### Bugs these scenarios found
+
+- **A missing `CREDENTIALS_KEY` crashed the order action** — the throw escaped the
+  Server Action and the error boundary replaced the page, losing the paste. Now
+  the action catches everything and returns a sentence, `/orders/new` warns
+  before you paste, and `/api/health` reports `credentials: missing`.
+- **Session expiry mid-action produced "This page failed to render"** — the proxy
+  answered a Server Action POST with a 307 to an HTML page, which React cannot
+  follow. Actions now get `401 application/json`, and the form checks the
+  non-secret `pj_auth` marker first, parks the paste and routes to `/login`.
+- **Deleting a profile erased its name from past orders** — the page re-derived
+  the label instead of using the one stored with the order.
+
 ## Colour contract
 
 One module owns this (`src/lib/tones.ts`); every surface imports it, so a new

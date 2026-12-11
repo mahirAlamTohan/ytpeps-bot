@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useRef, useState } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { IconUserCircle, IconMapPin, IconBulb, IconEraser, IconSend, IconPlus } from '@tabler/icons-react';
 import { parseBulkOrder, resolveItems, suggestProducts } from '@/lib/parse-order.mjs';
 import { submitBulkOrder } from '@/app/bulk/actions';
@@ -11,6 +11,9 @@ import { ProductPalette } from '@/components/product-palette';
 import { ParserRules } from '@/components/parser-rules';
 import { money } from '@/lib/format';
 import { Spinner } from '@/components/spinner';
+import { goToLogin, rememberDraft, sessionAlive, takeDraft } from '@/lib/client-session';
+
+const DRAFT_KEY = 'pilljot.draft.paste';
 
 type Catalogue = { id: number; sku: string; name: string; price: number; stock: number };
 type Profile = { id: number; label: string; emailMasked: string; isDefault: boolean };
@@ -58,6 +61,12 @@ export function BulkOrderForm({
   freight: { fee: number; freeAt: number };
 }) {
   const [text, setText] = useState('');
+
+  // A draft survives signing back in — pasting 20 lines twice is not a feature.
+  useEffect(() => {
+    const draft = takeDraft(DRAFT_KEY);
+    if (draft) setText(draft);
+  }, []);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paste = useRef<HTMLTextAreaElement>(null);
   const [profileId, setProfileId] = useState<number>(profiles.find((p) => p.isDefault)?.id ?? profiles[0]?.id ?? 0);
@@ -113,7 +122,19 @@ export function BulkOrderForm({
   };
 
   return (
-    <form action={formAction} className="overflow-hidden rounded-lg border border-base-300 bg-base-100">
+    <form
+      action={formAction}
+      onSubmit={(e) => {
+        // Signing out in another tab (or a 30-day cookie expiring) must not turn
+        // into an angry error page: park the paste and go to the door.
+        if (!sessionAlive()) {
+          e.preventDefault();
+          rememberDraft(DRAFT_KEY, text);
+          goToLogin('/orders/new');
+        }
+      }}
+      className="overflow-hidden rounded-lg border border-base-300 bg-base-100"
+    >
       <input type="hidden" name="profileId" value={profileId} />
 
       {/* toolbar */}

@@ -193,6 +193,18 @@ await t('log cursor is garbage-tolerant', async () => {
   }
 });
 
+await t('a Server Action POST without a session gets JSON, not a redirect', async () => {
+  // A 307 to an HTML page is not followable by React's action protocol; it
+  // surfaces as "this page failed to render".
+  const res = await get('/orders/new', {
+    method: 'POST',
+    headers: { 'next-action': 'abc123', 'content-type': 'text/plain;charset=UTF-8' },
+    body: '[]',
+  });
+  eq(res.status, 401, 'status');
+  ok(/application\/json/.test(res.headers.get('content-type') ?? ''), 'content-type should be json');
+});
+
 await t('security headers are present', async () => {
   const res = await get('/login');
   eq(res.headers.get('x-frame-options'), 'DENY', 'x-frame-options');

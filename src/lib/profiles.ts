@@ -40,7 +40,15 @@ function profileCount(): number {
 export function credentialsFor(id: number): { email: string; password: string } | null {
   const row = db.select().from(profiles).where(eq(profiles.id, id)).get();
   if (!row) return null;
-  return { email: row.email, password: decryptSecret(row.passwordEnc) };
+  try {
+    return { email: row.email, password: decryptSecret(row.passwordEnc) };
+  } catch {
+    // CREDENTIALS_KEY missing, changed, or the row was sealed elsewhere. Say so
+    // in words an operator can act on instead of leaking a crypto error.
+    throw new Error(
+      'The saved store password cannot be decrypted. CREDENTIALS_KEY is missing or different from the value used when it was saved — set it, or re-save the password in Settings → Store profiles.',
+    );
+  }
 }
 
 export function createProfile(input: { label: string; email: string; password: string }): number {

@@ -12,7 +12,27 @@ import type { BulkLine, BulkState } from './state';
 // A "use server" module may only export async functions — types and the initial
 // state live in ./state.ts.
 
-export async function submitBulkOrder(_prev: BulkState, formData: FormData): Promise<BulkState> {
+export async function submitBulkOrder(prev: BulkState, formData: FormData): Promise<BulkState> {
+  try {
+    return await runOrder(prev, formData);
+  } catch (err) {
+    // Anything that escapes the happy path (bad key, store down mid-flight,
+    // a store payload we cannot parse) becomes a message next to the user's
+    // paste — never a crashed page that throws the paste away.
+    const message =
+      err instanceof ApiError
+        ? err.status
+          ? `Store rejected it: ${err.status} ${err.body.slice(0, 200)}`
+          : err.message
+        : err instanceof Error
+          ? err.message
+          : 'Something went wrong.';
+    logActivity({ kind: 'order_failed', level: 'danger', title: 'Order action failed', detail: message });
+    return { status: 'error', message, warnings: [] };
+  }
+}
+
+async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState> {
   const pasted = formData.get('paste');
   const text = typeof pasted === 'string' ? pasted : '';
   const parsed = parseBulkOrder(text);

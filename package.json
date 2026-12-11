@@ -26,7 +26,8 @@
     "audit:dead": "knip",
     "audit:rules": "ast-grep scan --config sgconfig.yml src",
     "check": "npm run lint && tsc -p tsconfig.json --noEmit && npm test && npm run audit:dead && npm run audit:rules",
-    "probe": "node scripts/probe.mjs"
+    "probe": "node scripts/probe.mjs",
+    "scenarios": "node scripts/scenarios.mjs"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.56.0",

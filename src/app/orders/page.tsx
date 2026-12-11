@@ -43,7 +43,14 @@ export default async function OrdersPage() {
     return acc;
   }, {});
   const profileRows = db.select().from(profiles).all();
-  const profileName = (id: number | null) => (id ? (profileRows.find((p) => p.id === id)?.label ?? `#${id}`) : '—');
+  // Prefer the label recorded when the order was placed: it survives the profile
+  // being deleted, which is exactly when you still need to know who placed it.
+  const danglingProfile = (id: number | null) => (id ? `#${id} (removed)` : '—');
+  const profileName = (id: number | null, stored: string | null) => {
+    if (stored) return stored;
+    if (!id) return '—';
+    return profileRows.find((p) => p.id === id)?.label ?? danglingProfile(id);
+  };
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 pt-6">
@@ -61,7 +68,7 @@ export default async function OrdersPage() {
       </div>
 
       <div className="overflow-hidden rounded-lg border border-base-300">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Orders table, scrolls horizontally">
           <table className="w-full text-left text-[12px]">
             <thead className="bg-base-200">
               <tr className="border-b border-base-300">
@@ -113,7 +120,9 @@ export default async function OrdersPage() {
                       <td className="whitespace-nowrap px-3 py-2 text-front-300">
                         <span className="tabular">{(o.createdAtApi ?? '').slice(0, 10) || '—'}</span>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-front-200">{profileName(o.profileId)}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-front-200">
+                        {profileName(o.profileId, o.profileLabel)}
+                      </td>
                       <td className="px-3 py-2">
                         <Status value={o.status} />
                       </td>
@@ -122,11 +131,15 @@ export default async function OrdersPage() {
                           {o.paymentStatus}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-front-200">{o.recipientName ?? '—'}</td>
+                      <td className="max-w-[180px] px-3 py-2 text-front-200">
+                        <span className="line-clamp-2" title={o.recipientName ?? undefined}>
+                          {o.recipientName ?? '—'}
+                        </span>
+                      </td>
                       <td className="px-3 py-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="cursor-default border-b border-dotted border-front-300/60 text-front-200">
+                            <span className="cursor-default whitespace-nowrap border-b border-dotted border-front-300/60 text-front-200">
                               {lines.length} / {qty} kit
                             </span>
                           </TooltipTrigger>
@@ -145,9 +158,12 @@ export default async function OrdersPage() {
                       <td className="tabular px-3 py-2 text-right text-front-100">${o.total.toFixed(2)}</td>
                       <td className="whitespace-nowrap px-4 py-2">
                         {o.trackingNo ? (
-                          <span className="tabular inline-flex items-center gap-1.5 text-primary-500">
-                            <IconTruck size={12} stroke={2} />
-                            {o.trackingNo}
+                          <span
+                            className="tabular inline-flex max-w-[150px] items-center gap-1.5 text-primary-500"
+                            title={o.trackingNo}
+                          >
+                            <IconTruck size={12} stroke={2} className="shrink-0" />
+                            <span className="truncate">{o.trackingNo}</span>
                           </span>
                         ) : (
                           <Tooltip>

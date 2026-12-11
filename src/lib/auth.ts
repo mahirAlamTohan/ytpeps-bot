@@ -10,6 +10,8 @@
  */
 
 export const SESSION_COOKIE = 'pj_session';
+/** Non-secret, readable twin of the session — lets the client notice expiry. */
+export const MARKER_COOKIE = 'pj_auth';
 const SESSION_DAYS = 30;
 
 function secret(): string {

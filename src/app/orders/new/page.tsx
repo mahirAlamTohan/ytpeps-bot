@@ -30,6 +30,9 @@ export default function NewOrderPage() {
 
   const profiles = listProfiles();
   const demo = process.env.DEMO_MODE !== 'false';
+  // In development the built-in fallback key still opens the row, so this only
+  // warns where it will actually fail.
+  const credentialsMissing = process.env.NODE_ENV === 'production' && !demo && !process.env.CREDENTIALS_KEY;
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 pt-6">
@@ -43,6 +46,14 @@ export default function NewOrderPage() {
         </div>
         <span className="tabular text-[11px] text-front-300">{catalogue.length} SKU loaded</span>
       </div>
+
+      {credentialsMissing ? (
+        <p className="mb-4 rounded-md border border-danger/40 bg-danger/[0.06] px-3 py-2 text-[12px] text-front-200">
+          <span className="text-danger">CREDENTIALS_KEY is not set.</span> Live orders cannot read the saved store
+          password until it is, so quoting will fail. Set it in <code>.env</code> and restart — then re-save the store
+          password in Settings.
+        </p>
+      ) : null}
 
       <BulkOrderForm
         catalogue={catalogue}

@@ -27,6 +27,13 @@ export async function proxy(request: NextRequest) {
     });
   }
 
+  // A Server Action POST has its own protocol: a 307 to an HTML page is not a
+  // redirect it can follow, it is a broken response that surfaces as a render
+  // error. Answer with JSON so the client can decide what to do.
+  if (request.headers.has('next-action')) {
+    return NextResponse.json({ ok: false, error: 'session expired' }, { status: 401 });
+  }
+
   const url = request.nextUrl.clone();
   url.pathname = '/login';
   url.search = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;

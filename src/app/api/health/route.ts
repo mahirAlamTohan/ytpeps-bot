@@ -34,6 +34,9 @@ export async function GET() {
       demo: process.env.DEMO_MODE !== 'false',
       ordersEnabled: process.env.ALLOW_ORDERS === 'true',
       gate: process.env.APP_PASSWORD ? 'on' : 'off',
+      // A store password sealed with a different key cannot be opened; say it
+      // here so an uptime probe catches it before the first order does.
+      credentials: process.env.CREDENTIALS_KEY ? 'set' : 'missing',
     },
   });
 }
