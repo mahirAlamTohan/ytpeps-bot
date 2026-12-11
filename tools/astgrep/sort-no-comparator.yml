@@ -1,0 +1,7 @@
+id: sort-without-comparator
+language: Ts
+severity: info
+message: .sort() with no comparator sorts lexicographically and mutates in place — wrong for numbers/dates, and it mutates a value other code may hold.
+note: .sort((a, b) => a - b), or [...xs].sort(...) to copy.
+rule:
+  pattern: $ARR.sort()

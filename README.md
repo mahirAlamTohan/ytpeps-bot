@@ -232,12 +232,23 @@ crontab.
 
 ## Code quality
 
+Four cheap machines do the reading, so a human review starts from facts:
+
 ```bash
-npm run lint          # eslint 9 flat config, typescript-eslint strictTypeChecked
+npm run check         # everything below, in order — the gate before a commit
+npm run lint          # eslint 9 flat: strictTypeChecked + jsx-a11y
 npm run lint:fix
+npx tsc --noEmit      # types, including the .mjs parser via its .d.mts
+npm run test          # parser + tracking assertions
+npm run audit:dead    # knip: unused files, exports, dependencies
+npm run audit:rules   # ast-grep: structural rules in tools/astgrep
 npm run format        # prettier
-npm run test          # parser + tracking checks
 ```
+
+`tools/astgrep` holds the rules that lint cannot express — array index as a
+React key, `JSON.parse` outside a try, clock reads during render (hydration
+mismatch), `.sort()` without a comparator, empty catch blocks, hardcoded hex
+colours. Add a rule there whenever a bug class repeats.
 
 ## Theme
 

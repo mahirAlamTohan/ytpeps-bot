@@ -127,7 +127,7 @@ const KEY_ALIASES = {
 };
 
 /** One example per field, used in the "you forgot X" messages. */
-export const FIELD_EXAMPLES = {
+const FIELD_EXAMPLES = {
   name: 'Name : Gus Tarrant',
   street: 'Address : 4322 McGinn Drive',
   apt: 'Apt : Unit 4B',
@@ -149,10 +149,9 @@ const FIELD_HINTS = {
   phone: 'a phone number',
 };
 
-export const ADDRESS_FIELDS = ['name', 'street', 'apt', 'city', 'region', 'postalCode', 'phone', 'country'];
-export const REQUIRED_FIELDS = ['name', 'street', 'city', 'postalCode', 'phone'];
+const REQUIRED_FIELDS = ['name', 'street', 'city', 'postalCode', 'phone'];
 
-export function normaliseText(input) {
+function normaliseText(input) {
   return String(input ?? '')
     .replace(/\u00a0/g, ' ')
     .replace(/[\u200b-\u200d\ufeff]/g, '')
@@ -174,7 +173,7 @@ const keyOf = (label) =>
  * trailing colon/punctuation). If there is none, fall back to the first line
  * whose key is not an address key — that keeps older pastes working.
  */
-export function splitBlocks(text) {
+function splitBlocks(text) {
   const lines = normaliseText(text).split('\n');
   let cut = -1;
   let inline = null;
@@ -213,7 +212,7 @@ export function splitBlocks(text) {
   return { addressLines: lines.filter(Boolean), orderLines: [], cutAt: 'none' };
 }
 
-export function parseAddress(lines) {
+function parseAddress(lines) {
   const address = { name: '', street: '', apt: '', city: '', region: '', postalCode: '', phone: '', country: '' };
   const unknown = [];
   const seen = [];
@@ -290,7 +289,7 @@ const QTY_SUFFIX = /(kits?|pcs?|units?|boxes?|vials?|packs?|bottles?)$/i;
 const strip = (token) => String(token).replace(/^[^\w]+|[^\w]+$/g, '');
 const isSeparator = (token) => SEPARATOR.test(token);
 
-export function parseOrderLine(line) {
+function parseOrderLine(line) {
   const raw = String(line ?? '').trim();
   if (!raw) return null;
 
@@ -339,14 +338,14 @@ export function parseOrderLine(line) {
 }
 
 /** `TSM10` / `tsm 10` / `BPC-157` → comparison key. */
-export function skuKey(value) {
+function skuKey(value) {
   return String(value ?? '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '');
 }
 
 /** `Retatrutide 30mg` → `retatrutide 30mg` for name comparisons. */
-export function nameKey(value) {
+function nameKey(value) {
   return String(value ?? '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
@@ -358,7 +357,7 @@ export function nameKey(value) {
  * then exact name, then a unique partial name. Ambiguity resolves to null so
  * the UI can ask instead of guessing.
  */
-export function findProduct(identifier, catalogue) {
+function findProduct(identifier, catalogue) {
   const key = skuKey(identifier);
   if (!key) return null;
   const bySku = catalogue.find((p) => skuKey(p.sku) === key);
@@ -404,7 +403,7 @@ export function resolveItems(items, catalogue) {
   return out;
 }
 
-export function parseOrderLines(lines) {
+function parseOrderLines(lines) {
   // Newlines are the current separator; commas (and semicolons) are the future
   // one, so both are split on.
   const chunks = lines

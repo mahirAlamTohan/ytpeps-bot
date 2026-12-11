@@ -45,6 +45,24 @@ export function ProductPalette({
 
   useEffect(() => setActive(0), [query]);
 
+  // Escape must work even when focus is on a list row, and the caret belongs
+  // back in the paste area after closing.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const pick = (product: Product | undefined) => {
@@ -52,16 +70,19 @@ export function ProductPalette({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-[2px]"
-      onMouseDown={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Add a product from the catalogue"
-    >
+    <div className="fixed inset-0 z-[70] flex items-start justify-center px-4 pt-[12vh]">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close the catalogue"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-[2px]"
+      />
       <div
-        className="w-full max-w-[540px] animate-[pop-in_140ms_ease-out] overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
-        onMouseDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Catalogue picker"
+        className="relative w-full max-w-[540px] animate-[pop-in_140ms_ease-out] overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
       >
         <div className="flex items-center gap-2 border-b border-base-300 px-3 py-2.5">
           <IconSearch size={15} className="text-front-300" />

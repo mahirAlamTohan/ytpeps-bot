@@ -11,11 +11,25 @@ import { credentialsFor, defaultProfileId } from '@/lib/profiles';
 
 const TOKEN_KEY = 'ytpeps.token';
 
+/**
+ * The store occasionally answers 200 with an HTML error page (Cloudflare, a
+ * maintenance splash). `JSON.parse` then throws "Unexpected token <" from deep
+ * inside a sync, so turn it into a readable ApiError at the boundary.
+ */
+function parseJson(text: string, path: string): unknown {
+  try {
+    // ast-grep-ignore: json-parse-unchecked — this *is* the guarded parse
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ApiError(200, `Store sent something that is not JSON: ${text.slice(0, 160)}`, path);
+  }
+}
+
 /** Store URL and API prefix are operator settings, editable at /settings. */
 const baseUrl = () => (getSetting('ytpeps.baseUrl') || 'https://ytpeps.com').replace(/\/+$/, '');
 const apiBase = () => (getSetting('ytpeps.apiBase') || '/api/v1/customer').replace(/\/+$/, '');
 
-export type YtpepsProduct = {
+type YtpepsProduct = {
   id: number;
   categoryId: number;
   category: string;
@@ -40,7 +54,7 @@ export type YtpepsAddress = {
   isDefault: boolean;
 };
 
-export type YtpepsCart = {
+type YtpepsCart = {
   items: {
     id: number;
     productId: number;
@@ -61,7 +75,7 @@ export type YtpepsCart = {
   } | null;
 };
 
-export type YtpepsParcel = {
+type YtpepsParcel = {
   id: number;
   parcelUuid: string;
   parcelNo: number;
@@ -178,7 +192,7 @@ export class YtpepsClient {
     });
     const text = await res.text();
     if (!res.ok) throw new ApiError(res.status, text, '/auth/login');
-    const data = JSON.parse(text) as { accessToken: string; expiresAt: string };
+    const data = parseJson(text, '/auth/login') as { accessToken: string; expiresAt: string };
     this.rememberToken(data.accessToken, data.expiresAt);
     return data.accessToken;
   }
@@ -205,7 +219,7 @@ export class YtpepsClient {
     }
     const text = await res.text();
     if (!res.ok) throw new ApiError(res.status, text, path);
-    return (text ? JSON.parse(text) : null) as T;
+    return (text ? parseJson(text, path) : null) as T;
   }
 
   me() {

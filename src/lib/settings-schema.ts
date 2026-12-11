@@ -6,7 +6,7 @@
  * listed here is ignored on save.
  */
 
-export const DEFAULT_EXAMPLE = `Name : Gus Tarrant
+const DEFAULT_EXAMPLE = `Name : Gus Tarrant
 Address :4322 McGinn Drive
 City:Little River
 State:SC
@@ -37,7 +37,7 @@ export const DEFAULTS: Record<string, string> = {
   'cron.pruneEnabled': '1',
 };
 
-export type SettingField = {
+type SettingField = {
   key: string;
   label: string;
   placeholder: string;

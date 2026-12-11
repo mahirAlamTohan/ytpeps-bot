@@ -1,8 +1,6 @@
 import { db } from '@/lib/db';
 import { settings } from '@/lib/db/schema';
-import { DEFAULTS, SETTING_GROUPS, DEFAULT_EXAMPLE } from '@/lib/settings-schema';
-
-export { DEFAULTS, SETTING_GROUPS, DEFAULT_EXAMPLE };
+import { DEFAULTS } from '@/lib/settings-schema';
 
 /**
  * Operator-editable configuration, stored in SQLite and edited from /settings
@@ -64,7 +62,7 @@ export function lastSavedAt(): string | null {
     .all()
     .map((r) => r.updatedAt)
     .filter((t): t is string => Boolean(t));
-  return times.length ? (times.sort().at(-1) ?? null) : null;
+  return times.length ? times.reduce((max, t) => (t > max ? t : max)) : null;
 }
 
 export function freightRules(): { fee: number; freeAt: number } {

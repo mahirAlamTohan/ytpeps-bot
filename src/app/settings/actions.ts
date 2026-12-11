@@ -5,7 +5,8 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { addresses, profiles } from '@/lib/db/schema';
 import { createProfile, deleteProfile, setDefaultProfile, updateProfile } from '@/lib/profiles';
-import { DEFAULTS, saveSettings } from '@/lib/settings';
+import { saveSettings } from '@/lib/settings';
+import { DEFAULTS } from '@/lib/settings-schema';
 import { logActivity } from '@/lib/activity';
 import type { FormState } from './state';
 

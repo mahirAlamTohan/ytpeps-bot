@@ -30,7 +30,5 @@ if (!g.__sqlite) {
   g.__db = drizzle(sqlite, { schema });
 }
 
-export const sqlite = g.__sqlite;
 if (!g.__db) throw new Error('database handle was not initialised');
 export const db = g.__db;
-export { schema };

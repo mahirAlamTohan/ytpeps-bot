@@ -49,6 +49,7 @@ export default function NewOrderPage() {
         profiles={profiles}
         addressBook={addressBook}
         demo={demo}
+        ordersEnabled={process.env.ALLOW_ORDERS === 'true'}
         exampleText={getSetting('order.exampleText')}
         freight={freightRules()}
       />

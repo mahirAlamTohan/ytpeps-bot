@@ -1,0 +1,10 @@
+id: array-index-key
+language: Tsx
+severity: warning
+message: Array index used as React key — rows reorder (logs, notifications, order lines), so state and focus attach to the wrong row.
+note: Use a stable identity (row id, sku).
+rule:
+  pattern: key={$K}
+constraints:
+  K:
+    regex: '^(i|idx|index|n)$'

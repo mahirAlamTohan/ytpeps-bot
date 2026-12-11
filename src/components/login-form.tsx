@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { IconArrowRight, IconLock } from '@tabler/icons-react';
 import { emptyLogin, type LoginState } from '@/app/login/state';
+import { Spinner } from '@/components/spinner';
 import { loginAction } from '@/app/login/actions';
 
 export function LoginForm({ next }: { next: string }) {
@@ -33,7 +34,7 @@ export function LoginForm({ next }: { next: string }) {
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-primary-500 bg-primary-500 px-3 py-2 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary-600 disabled:opacity-60"
       >
         {pending ? 'checking' : 'unlock'}
-        <IconArrowRight size={13} />
+        {pending ? <Spinner /> : <IconArrowRight size={13} />}
       </button>
 
       <p className={`mt-2 min-h-[16px] text-[11px] ${state.message ? 'text-danger' : 'text-front-200'}`}>

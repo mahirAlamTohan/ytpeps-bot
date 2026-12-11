@@ -5,7 +5,9 @@ import { IconRefresh, IconPlayerPlay, IconClockPlay } from '@tabler/icons-react'
 import { saveConfig } from '@/app/settings/actions';
 import { runJobAction, toggleJobAction } from '@/app/actions';
 import { emptyForm, type FormState } from '@/app/settings/state';
-import { dueIn, timeAgo } from '@/lib/format';
+import { clockTime, dueInAt, timeAgoAt } from '@/lib/format';
+import { useNow } from '@/lib/use-now';
+import { Spinner } from '@/components/spinner';
 
 type Job = {
   id: string;
@@ -23,6 +25,9 @@ const input =
 
 export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays: number }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveConfig, emptyForm);
+  // Relative times are computed from a clock that only exists after mount, so the
+  // server HTML and the first client render agree.
+  const now = useNow(30_000);
 
   return (
     <div className="space-y-4">
@@ -56,7 +61,8 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
                 </div>
                 <p className="mt-1 text-[11px] text-front-300">{job.description}</p>
                 <p className="tabular mt-1 text-[11px] text-front-300">
-                  every {job.everyMinutes}m · last {timeAgo(job.lastAt)} · next {dueIn(job.nextAt)}
+                  every {job.everyMinutes}m · last {now ? timeAgoAt(job.lastAt, now) : '—'} · next{' '}
+                  {now ? dueInAt(job.nextAt, now) : clockTime(job.nextAt)}
                 </p>
               </div>
 
@@ -164,6 +170,7 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
             className="rounded-md border border-primary-500 bg-primary-500 px-4 py-1.5 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary-600 disabled:opacity-60"
           >
             {pending ? 'saving' : 'save intervals'}
+            {pending ? <Spinner /> : null}
           </button>
           {state.message ? (
             <span className={`text-[11px] ${state.ok ? 'text-success' : 'text-danger'}`}>{state.message}</span>

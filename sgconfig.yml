@@ -1,0 +1,3 @@
+ruleDirs:
+  - tools/astgrep
+testConfigs: []

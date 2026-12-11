@@ -1,0 +1,11 @@
+id: json-parse-unchecked
+language: Ts
+severity: warning
+message: JSON.parse without a try/catch — a malformed store payload becomes an unhandled throw inside a request.
+note: Wrap and degrade to a safe default.
+rule:
+  pattern: JSON.parse($ARG)
+  not:
+    inside:
+      kind: try_statement
+      stopBy: end

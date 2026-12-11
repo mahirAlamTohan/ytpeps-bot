@@ -5,6 +5,7 @@ import { IconDeviceFloppy, IconWorld, IconBulb } from '@tabler/icons-react';
 import { emptyForm, type FormState } from '@/app/settings/state';
 import { saveConfig } from '@/app/settings/actions';
 import { SETTING_GROUPS } from '@/lib/settings-schema';
+import { Spinner } from '@/components/spinner';
 
 const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   store: IconWorld,
@@ -70,7 +71,7 @@ export function ConfigForm({ values }: { values: Record<string, string> }) {
           disabled={pending}
           className="flex items-center gap-2 rounded-md border border-primary-500 bg-primary-500 px-4 py-2 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary-600 disabled:opacity-60"
         >
-          <IconDeviceFloppy size={14} />
+          {pending ? <Spinner size={14} /> : <IconDeviceFloppy size={14} />}
           {pending ? 'saving' : 'save configuration'}
         </button>
         {state.message ? (

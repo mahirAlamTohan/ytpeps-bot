@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
-export type DropdownOption = {
+type DropdownOption = {
   value: string;
   label: string;
   hint?: string;

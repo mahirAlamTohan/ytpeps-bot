@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IconRefresh, IconChevronRight, IconActivity } from '@tabler/icons-react';
 import type { ActivityRow } from '@/lib/activity';
 import { clockTime } from '@/lib/format';
+import { useNow } from '@/lib/use-now';
 
 const FILTERS = [
   { id: 'all', label: 'Everything' },
@@ -44,10 +45,10 @@ export function LogsTable({ initial, cursor: initialCursor }: { initial: Activit
   const [cursor, setCursor] = useState(initialCursor);
   const [filter, setFilter] = useState<string>('all');
   const [live, setLive] = useState(true);
-  const [lastAt, setLastAt] = useState<number>(Date.now());
+  const [lastAt, setLastAt] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<Set<number>>(new Set());
-  const [now, setNow] = useState(Date.now());
+  const now = useNow(1000);
   const cursorRef = useRef(cursor);
   cursorRef.current = cursor;
 
@@ -75,10 +76,9 @@ export function LogsTable({ initial, cursor: initialCursor }: { initial: Activit
     return () => window.clearInterval(id);
   }, [live, pull]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  // Stamp the first poll from the client only — a server-rendered "0s ago" is a
+  // lie that React would then have to reconcile.
+  useEffect(() => setLastAt(Date.now()), []);
 
   const shown = useMemo(() => (filter === 'all' ? rows : rows.filter((r) => r.kind === filter)), [rows, filter]);
 
@@ -88,7 +88,7 @@ export function LogsTable({ initial, cursor: initialCursor }: { initial: Activit
     return m;
   }, [rows]);
 
-  const ago = Math.max(0, Math.round((now - lastAt) / 1000));
+  const ago = lastAt && now ? Math.max(0, Math.round((now - lastAt) / 1000)) : null;
 
   return (
     <div className="rounded-lg border border-base-300 bg-base-100">
@@ -105,7 +105,7 @@ export function LogsTable({ initial, cursor: initialCursor }: { initial: Activit
 
         <span className="ml-auto flex items-center gap-3">
           <span className="tabular text-[11px] text-front-300">
-            {busy ? 'updating…' : live ? `updated ${ago}s ago` : 'paused'}
+            {busy ? 'updating…' : !live ? 'paused' : ago === null ? 'live' : `updated ${ago}s ago`}
           </span>
           <button
             type="button"

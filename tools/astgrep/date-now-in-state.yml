@@ -1,0 +1,8 @@
+id: date-now-in-state
+language: Tsx
+severity: warning
+message: Clock read in a state initializer — server HTML and first client render disagree, which React reports as a hydration mismatch. Start at 0 and set it in an effect (see useNow).
+rule:
+  any:
+    - pattern: useState(Date.now())
+    - pattern: useState(() => Date.now())

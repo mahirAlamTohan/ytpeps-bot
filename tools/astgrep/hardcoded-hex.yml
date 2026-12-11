@@ -1,0 +1,10 @@
+id: hardcoded-hex-colour
+language: Tsx
+severity: info
+message: Hardcoded colour in an inline style — bypasses the token system (base-*/front-*/primary-*), so rebranding and light mode break here.
+rule:
+  any:
+    - pattern: style={{ $$$BODY }}
+    - pattern: className={$X}
+  has:
+    regex: '#[0-9a-fA-F]{6}'

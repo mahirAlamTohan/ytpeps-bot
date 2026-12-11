@@ -32,7 +32,7 @@ export function listProfiles(): ProfileView[] {
     }));
 }
 
-export function profileCount(): number {
+function profileCount(): number {
   return db.select().from(profiles).all().length;
 }
 

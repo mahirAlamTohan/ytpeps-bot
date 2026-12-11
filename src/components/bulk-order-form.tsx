@@ -10,6 +10,7 @@ import { Dropdown } from '@/components/ui/dropdown';
 import { ProductPalette } from '@/components/product-palette';
 import { ParserRules } from '@/components/parser-rules';
 import { money } from '@/lib/format';
+import { Spinner } from '@/components/spinner';
 
 type Catalogue = { id: number; sku: string; name: string; price: number; stock: number };
 type Profile = { id: number; label: string; emailMasked: string; isDefault: boolean };
@@ -44,6 +45,7 @@ export function BulkOrderForm({
   profiles,
   addressBook,
   demo,
+  ordersEnabled,
   exampleText,
   freight,
 }: {
@@ -51,6 +53,7 @@ export function BulkOrderForm({
   profiles: Profile[];
   addressBook: Address[];
   demo: boolean;
+  ordersEnabled: boolean;
   exampleText: string;
   freight: { fee: number; freeAt: number };
 }) {
@@ -405,13 +408,25 @@ export function BulkOrderForm({
                   className="flex items-center gap-2 rounded-md border border-primary-500 bg-primary-500 px-4 py-2 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-all hover:border-primary-600 hover:bg-primary-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-base-300 disabled:bg-base-300 disabled:text-front-300"
                 >
                   <IconSend size={14} />
-                  {pending ? 'working' : demo ? 'Simulate order' : 'Place order'}
+                  {pending ? (
+                    <>
+                      <Spinner /> working
+                    </>
+                  ) : demo ? (
+                    'Simulate order'
+                  ) : ordersEnabled ? (
+                    'Place order'
+                  ) : (
+                    'Quote only'
+                  )}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-[240px]">
                 {demo
                   ? 'Prices are computed locally. Nothing is sent to the store.'
-                  : 'Creates the address, fills the cart and places the order on the store.'}
+                  : ordersEnabled
+                    ? 'Creates the address, fills the cart and places the order on the store.'
+                    : 'Ordering is off (ALLOW_ORDERS=false) — this prices the order against the live store without placing it.'}
               </TooltipContent>
             </Tooltip>
           </div>

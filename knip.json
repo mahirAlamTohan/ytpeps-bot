@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/app/**/{page,layout,route,actions,proxy}.{ts,tsx}", "scripts/*.mjs"],
+  "project": ["src/**/*.{ts,tsx,mjs}", "scripts/*.mjs"],
+  "ignoreDependencies": ["tailwindcss", "tw-animate-css", "shadcn"]
+}

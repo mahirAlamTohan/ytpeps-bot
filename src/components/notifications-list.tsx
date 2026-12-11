@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { IconCheck } from '@tabler/icons-react';
 import { markReadAction } from '@/app/actions';
-import { timeAgo } from '@/lib/format';
+import { clockTime, timeAgoAt } from '@/lib/format';
+import { useNow } from '@/lib/use-now';
 
 type NotificationRow = {
   id: number;
@@ -37,6 +38,7 @@ const FILTERS = [
 /** The list behind the bell. Per-row and bulk mark-read, same data as the bell. */
 export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
   const [filter, setFilter] = useState<string>('all');
+  const now = useNow(30_000);
 
   const shown = useMemo(() => {
     if (filter === 'all') return rows;
@@ -61,6 +63,7 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
+              aria-pressed={active}
               className={`rounded-md px-2 py-1 text-[11px] transition-colors ${
                 active ? 'bg-base-300 text-front-100' : 'text-front-300 hover:bg-base-200 hover:text-front-200'
               }`}
@@ -108,7 +111,7 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
                 {n.detail ? <span className="block text-[11px] text-front-300">{n.detail}</span> : null}
               </span>
               <span className="tabular shrink-0 text-[11px] text-front-300" title={new Date(n.at).toLocaleString()}>
-                {timeAgo(n.at)}
+                {now ? timeAgoAt(n.at, now) : clockTime(n.at)}
               </span>
               {n.readAt ? (
                 <span className="flex w-[74px] shrink-0 items-center justify-end gap-1 text-[10px] text-front-300">

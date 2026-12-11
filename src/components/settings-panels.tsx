@@ -14,6 +14,7 @@ import {
 } from '@tabler/icons-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { emptyForm, type FormState } from '@/app/settings/state';
+import { Spinner } from '@/components/spinner';
 import {
   makeDefaultAddress,
   makeDefaultProfile,
@@ -139,6 +140,7 @@ function ProfileForm({ editing, onDone }: { editing: ProfileRow | null; onDone: 
           disabled={pending}
           className="rounded-md border border-primary-500 bg-primary-500 px-3 py-1.5 text-[11px] uppercase tracking-[0.09em] text-primary-foreground hover:bg-primary-600 disabled:opacity-60"
         >
+          {pending ? <Spinner /> : null}
           {pending ? 'saving' : editing ? 'update profile' : 'add profile'}
         </button>
         {editing ? (
@@ -238,6 +240,7 @@ function AddressForm({ editing, onDone }: { editing: AddressRow | null; onDone: 
           disabled={pending}
           className="rounded-md border border-primary-500 bg-primary-500 px-3 py-1.5 text-[11px] uppercase tracking-[0.09em] text-primary-foreground hover:bg-primary-600 disabled:opacity-60"
         >
+          {pending ? <Spinner /> : null}
           {pending ? 'saving' : editing ? 'update address' : 'add address'}
         </button>
         {editing ? (
