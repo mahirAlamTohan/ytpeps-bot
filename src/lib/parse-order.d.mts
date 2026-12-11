@@ -25,6 +25,9 @@ export type ParsedBulkOrder = {
 };
 
 
+export function normaliseText(input: string): string;
+export function parseOrderLine(line: string): ParsedItem | null;
+export function findProduct(identifier: string, catalogue: CatalogueProduct[]): CatalogueProduct | null;
 export function parseBulkOrder(text: string): ParsedBulkOrder;
 export function suggestProducts(identifier: string, catalogue: CatalogueProduct[], limit?: number): string[];
 export function resolveItems<T extends CatalogueProduct>(items: ParsedItem[], catalogue: T[]): (ParsedItem & { product: T | null; lineTotal: number })[];

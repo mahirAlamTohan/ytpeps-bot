@@ -18,7 +18,6 @@ const TOKEN_KEY = 'ytpeps.token';
  */
 function parseJson(text: string, path: string): unknown {
   try {
-    // ast-grep-ignore: json-parse-unchecked — this *is* the guarded parse
     return JSON.parse(text) as unknown;
   } catch {
     throw new ApiError(200, `Store sent something that is not JSON: ${text.slice(0, 160)}`, path);
