@@ -8,7 +8,7 @@ import { kv } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { mapLimit } from '@/lib/async';
 import { getSetting } from '@/lib/settings';
-import { credentialsFor, defaultProfileId } from '@/lib/profiles';
+import { activeProfile, credentialsFor } from '@/lib/profiles';
 
 const TOKEN_KEY = 'ytpeps.token';
 /** No store call may hang forever: it would block the order queue behind it. */
@@ -178,7 +178,8 @@ export class YtpepsClient {
   }
 
   async login(): Promise<string> {
-    const fallbackProfile = this.creds ? null : credentialsFor(defaultProfileId() ?? 0);
+    const fallbackId = activeProfile()?.id ?? 0;
+    const fallbackProfile = this.creds ? null : credentialsFor(fallbackId);
     const email = this.creds?.email ?? fallbackProfile?.email;
     const password = this.creds?.password ?? fallbackProfile?.password;
     if (!email || !password)

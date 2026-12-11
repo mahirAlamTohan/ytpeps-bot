@@ -16,7 +16,7 @@ import { goToLogin, rememberDraft, sessionAlive, takeDraft } from '@/lib/client-
 const DRAFT_KEY = 'pilljot.draft.paste';
 
 type Catalogue = { id: number; sku: string; name: string; price: number; stock: number };
-type Profile = { id: number; label: string; emailMasked: string; isDefault: boolean };
+type Account = { label: string; emailMasked: string } | null;
 type Address = {
   id: number;
   label: string | null;
@@ -46,7 +46,7 @@ function addressBlock(a: Address) {
 export function BulkOrderForm({
   catalogue,
   retired = [],
-  profiles,
+  account,
   addressBook,
   ordersEnabled,
   exampleText,
@@ -55,7 +55,7 @@ export function BulkOrderForm({
   catalogue: Catalogue[];
   /** SKUs the store stopped selling — kept out of the parse so the ledger can say why. */
   retired?: string[];
-  profiles: Profile[];
+  account: Account;
   addressBook: Address[];
   ordersEnabled: boolean;
   exampleText: string;
@@ -70,7 +70,6 @@ export function BulkOrderForm({
   }, []);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paste = useRef<HTMLTextAreaElement>(null);
-  const [profileId, setProfileId] = useState<number>(profiles.find((p) => p.isDefault)?.id ?? profiles[0]?.id ?? 0);
   const [state, formAction, pending] = useActionState<BulkState, FormData>(submitBulkOrder, initialState);
 
   const parsed = useMemo(() => (text.trim() ? parseBulkOrder(text) : null), [text]);
@@ -137,27 +136,23 @@ export function BulkOrderForm({
       }}
       className="overflow-hidden rounded-lg border border-base-300 bg-base-100"
     >
-      <input type="hidden" name="profileId" value={profileId} />
-
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-base-300 bg-base-200 px-3 py-2.5 sm:px-4">
         <span className="hidden text-[10px] uppercase tracking-[0.1em] text-front-300 lg:block">ordering as</span>
-        <Dropdown
-          ariaLabel="Store profile"
-          value={String(profileId)}
-          onChange={(v) => setProfileId(Number(v))}
-          icon={<IconUserCircle size={14} />}
-          width="w-[240px]"
-          options={
-            profiles.length
-              ? profiles.map((p) => ({
-                  value: String(p.id),
-                  label: p.label + (p.isDefault ? ' · default' : ''),
-                  hint: p.emailMasked,
-                }))
-              : [{ value: '0', label: 'No profile', hint: 'Add one in Settings' }]
-          }
-        />
+        {account ? (
+          <span className="flex h-8 items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 text-[12px] text-front-200">
+            <IconUserCircle size={14} className="text-front-300" />
+            <span className="text-front-100">{account.label}</span>
+            <span className="hidden text-[11px] text-front-300 sm:inline">{account.emailMasked}</span>
+          </span>
+        ) : (
+          <a
+            href="/settings"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-warning/40 bg-warning-bg px-2.5 text-[12px] text-warning hover:border-warning"
+          >
+            <IconUserCircle size={14} /> Connect a store account →
+          </a>
+        )}
 
         <span className="hidden text-[10px] uppercase tracking-[0.1em] text-front-300 lg:block">insert</span>
         <Dropdown
@@ -184,15 +179,7 @@ export function BulkOrderForm({
           <span className="hidden sm:inline">Add item</span>
         </button>
 
-        <span className="ml-auto hidden text-[11px] text-front-300 sm:block">
-          {profiles.length === 0 ? (
-            <a href="/settings" className="text-primary-500 underline-offset-2 hover:underline">
-              Add a store profile →
-            </a>
-          ) : (
-            (parsed?.address.country ?? '')
-          )}
-        </span>
+        <span className="ml-auto hidden text-[11px] text-front-300 sm:block">{parsed?.address.country ?? ''}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)]">

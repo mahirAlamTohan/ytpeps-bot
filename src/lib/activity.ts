@@ -1,4 +1,4 @@
-import { desc, gt, eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { activity } from '@/lib/db/schema';
 
@@ -51,13 +51,3 @@ export function listActivity(limit = 200, kind?: string): ActivityRow[] {
 }
 
 /** Newer-than-id rows, oldest first — what the poller appends to the bottom. */
-export function activitySince(cursor: number, limit = 100): ActivityRow[] {
-  return db
-    .select()
-    .from(activity)
-    .where(gt(activity.id, cursor))
-    .orderBy(desc(activity.id))
-    .limit(limit)
-    .all()
-    .reverse();
-}

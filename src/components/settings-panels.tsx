@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useState } from 'react';
 import {
   IconUserCircle,
   IconMapPin,
@@ -9,28 +9,21 @@ import {
   IconStar,
   IconStarFilled,
   IconPlus,
-  IconX,
   IconLock,
+  IconPlugConnected,
 } from '@tabler/icons-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { emptyForm, type FormState } from '@/app/settings/state';
 import { Spinner } from '@/components/spinner';
 import {
+  connectAccount,
+  disconnectAccount,
   makeDefaultAddress,
-  makeDefaultProfile,
   removeAddress,
-  removeProfile,
   saveAddress,
-  saveProfile,
 } from '@/app/settings/actions';
 
-type ProfileRow = {
-  id: number;
-  label: string;
-  emailMasked: string;
-  isDefault: boolean;
-  lastUsedAt: string | null;
-};
+type Account = { label: string; emailMasked: string; lastUsedAt: string | null } | null;
 
 type AddressRow = {
   id: number;
@@ -81,56 +74,31 @@ function IconButton({
   );
 }
 
-/* -------------------------------- profiles ------------------------------- */
+/* -------------------------------- account -------------------------------- */
 
-function ProfileForm({ editing, onDone }: { editing: ProfileRow | null; onDone: () => void }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, emptyForm);
-
-  // Close the editor once the action reports success.
-  useEffect(() => {
-    if (state.ok) onDone();
-  }, [state, onDone]);
+function ConnectAccount() {
+  const [state, action, pending] = useActionState<FormState, FormData>(connectAccount, emptyForm);
 
   return (
-    <form action={action} className="rounded-lg border border-base-300 bg-base-200 p-3">
-      <input type="hidden" name="id" value={editing?.id ?? ''} />
+    <form action={action} className="p-3">
       <div className="grid gap-2 sm:grid-cols-3">
         <div>
-          <label className={label} htmlFor="p-label">
+          <label className={label} htmlFor="a-label">
             Label
           </label>
-          <input
-            id="p-label"
-            name="label"
-            defaultValue={editing?.label ?? ''}
-            placeholder="Spyder Buys"
-            className={input}
-          />
+          <input id="a-label" name="label" placeholder="Spyder Buys" className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="p-email">
+          <label className={label} htmlFor="a-email">
             Store email
           </label>
-          <input
-            id="p-email"
-            name="email"
-            type="email"
-            defaultValue=""
-            placeholder={editing ? 'leave blank to keep' : 'you@example.com'}
-            className={input}
-          />
+          <input id="a-email" name="email" type="email" required placeholder="you@example.com" className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="p-pass">
+          <label className={label} htmlFor="a-pass">
             Password
           </label>
-          <input
-            id="p-pass"
-            name="password"
-            type="password"
-            placeholder={editing ? 'leave blank to keep' : 'store password'}
-            className={input}
-          />
+          <input id="a-pass" name="password" type="password" required placeholder="store password" className={input} />
         </div>
       </div>
 
@@ -138,16 +106,11 @@ function ProfileForm({ editing, onDone }: { editing: ProfileRow | null; onDone: 
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md border border-primary-500 bg-primary-500 px-3 py-1.5 text-[11px] uppercase tracking-[0.09em] text-primary-foreground hover:bg-primary-600 disabled:opacity-60"
+          className="flex items-center gap-1.5 rounded-md border border-primary-500 bg-primary-500 px-3 py-1.5 text-[11px] uppercase tracking-[0.09em] text-primary-foreground hover:bg-primary-600 disabled:opacity-60"
         >
-          {pending ? <Spinner /> : null}
-          {pending ? 'saving' : editing ? 'update profile' : 'add profile'}
+          {pending ? <Spinner /> : <IconPlugConnected size={12} />}
+          {pending ? 'connecting' : 'connect account'}
         </button>
-        {editing ? (
-          <button type="button" onClick={onDone} className="text-[11px] text-front-300 hover:text-front-100">
-            cancel
-          </button>
-        ) : null}
         <span className="ml-auto flex items-center gap-1.5 text-[10px] text-front-300">
           <IconLock size={12} /> AES-256-GCM at rest
         </span>
@@ -157,6 +120,73 @@ function ProfileForm({ editing, onDone }: { editing: ProfileRow | null; onDone: 
         <p className={`mt-2 text-[11px] ${state.ok ? 'text-success' : 'text-danger'}`}>{state.message}</p>
       ) : null}
     </form>
+  );
+}
+
+function AccountPanel({ account }: { account: Account }) {
+  const [confirming, setConfirming] = useState(false);
+
+  if (!account) {
+    return (
+      <section className="rounded-lg border border-base-300">
+        <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+          <IconUserCircle size={16} className="text-front-300" />
+          <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Store account</h2>
+          <span className="ml-auto text-[11px] text-warning">not connected</span>
+        </header>
+        <ConnectAccount />
+      </section>
+    );
+  }
+
+  return (
+    <section className="rounded-lg border border-base-300">
+      <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+        <IconUserCircle size={16} className="text-front-300" />
+        <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Store account</h2>
+        <span className="ml-auto text-[11px] text-success">connected</span>
+      </header>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
+        <span className="text-[12px] text-front-100">{account.label}</span>
+        <span className="text-[11px] text-front-300">{account.emailMasked}</span>
+        {account.lastUsedAt ? (
+          <span className="text-[10px] text-front-300">used {account.lastUsedAt.slice(0, 10)}</span>
+        ) : null}
+
+        <div className="ml-auto flex items-center gap-2">
+          {confirming ? (
+            <>
+              <span className="text-[11px] text-danger">Disconnect?</span>
+              <form action={disconnectAccount}>
+                <button
+                  type="submit"
+                  className="rounded-md border border-danger/50 bg-danger/[0.08] px-2 py-1 text-[11px] text-danger hover:bg-danger/[0.14]"
+                >
+                  yes, disconnect
+                </button>
+              </form>
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className="text-[11px] text-front-300 hover:text-front-100"
+              >
+                cancel
+              </button>
+            </>
+          ) : (
+            <IconButton label="Disconnect account" onClick={() => setConfirming(true)} danger>
+              <IconTrash size={13} />
+            </IconButton>
+          )}
+        </div>
+      </div>
+
+      <p className="border-t border-base-300/60 px-4 py-2 text-[11px] text-front-300">
+        Orders already placed stay recorded. Disconnecting wipes the saved password; to use a different account,
+        disconnect first and connect again — the login cannot be edited in place.
+      </p>
+    </section>
   );
 }
 
@@ -170,11 +200,11 @@ function AddressForm({ editing, onDone }: { editing: AddressRow | null; onDone: 
       <input type="hidden" name="id" value={editing?.id ?? ''} />
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className={label} htmlFor="a-label">
+          <label className={label} htmlFor="ad-label">
             Label
           </label>
           <input
-            id="a-label"
+            id="ad-label"
             name="label"
             defaultValue={editing?.label ?? ''}
             placeholder="Warehouse A"
@@ -182,46 +212,46 @@ function AddressForm({ editing, onDone }: { editing: AddressRow | null; onDone: 
           />
         </div>
         <div>
-          <label className={label} htmlFor="a-name">
+          <label className={label} htmlFor="ad-name">
             Recipient
           </label>
-          <input id="a-name" name="name" required defaultValue={editing?.name ?? ''} className={input} />
+          <input id="ad-name" name="name" required defaultValue={editing?.name ?? ''} className={input} />
         </div>
         <div className="sm:col-span-2">
-          <label className={label} htmlFor="a-street">
+          <label className={label} htmlFor="ad-street">
             Street
           </label>
-          <input id="a-street" name="street" required defaultValue={editing?.street ?? ''} className={input} />
+          <input id="ad-street" name="street" required defaultValue={editing?.street ?? ''} className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="a-apt">
+          <label className={label} htmlFor="ad-apt">
             Apt / suite
           </label>
-          <input id="a-apt" name="apt" defaultValue={editing?.apt ?? ''} className={input} />
+          <input id="ad-apt" name="apt" defaultValue={editing?.apt ?? ''} className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="a-city">
+          <label className={label} htmlFor="ad-city">
             City
           </label>
-          <input id="a-city" name="city" required defaultValue={editing?.city ?? ''} className={input} />
+          <input id="ad-city" name="city" required defaultValue={editing?.city ?? ''} className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="a-region">
+          <label className={label} htmlFor="ad-region">
             State / region
           </label>
-          <input id="a-region" name="region" defaultValue={editing?.region ?? ''} className={input} />
+          <input id="ad-region" name="region" defaultValue={editing?.region ?? ''} className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="a-postal">
+          <label className={label} htmlFor="ad-postal">
             Postal code
           </label>
-          <input id="a-postal" name="postalCode" defaultValue={editing?.postalCode ?? ''} className={input} />
+          <input id="ad-postal" name="postalCode" defaultValue={editing?.postalCode ?? ''} className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="a-phone">
+          <label className={label} htmlFor="ad-phone">
             Phone
           </label>
-          <input id="a-phone" name="phone" defaultValue={editing?.phone ?? ''} className={input} />
+          <input id="ad-phone" name="phone" defaultValue={editing?.phone ?? ''} className={input} />
         </div>
       </div>
 
@@ -258,101 +288,14 @@ function AddressForm({ editing, onDone }: { editing: AddressRow | null; onDone: 
 
 /* --------------------------------- panels -------------------------------- */
 
-export function SettingsPanels({ profiles, addresses }: { profiles: ProfileRow[]; addresses: AddressRow[] }) {
-  const [editingProfile, setEditingProfile] = useState<ProfileRow | null>(null);
+export function SettingsPanels({ account, addresses }: { account: Account; addresses: AddressRow[] }) {
   const [editingAddress, setEditingAddress] = useState<AddressRow | null>(null);
-  const [addingProfile, setAddingProfile] = useState(profiles.length === 0);
   const [addingAddress, setAddingAddress] = useState(false);
 
   return (
     <div className="space-y-6">
-      {/* profiles */}
-      <section className="rounded-lg border border-base-300">
-        <header className="flex items-center justify-between gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <IconUserCircle size={16} className="text-front-300" />
-            <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Store profiles</h2>
-            <span className="tabular text-[11px] text-front-300">{profiles.length}</span>
-          </div>
-          {!addingProfile ? (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingProfile(null);
-                setAddingProfile(true);
-              }}
-              className="flex items-center gap-1.5 rounded-md border border-base-300 px-2 py-1 text-[11px] text-front-200 hover:border-primary-400 hover:text-front-100"
-            >
-              <IconPlus size={12} /> Add
-            </button>
-          ) : null}
-        </header>
+      <AccountPanel account={account} />
 
-        <div className="divide-y divide-base-300/70">
-          {profiles.length === 0 && !addingProfile ? (
-            <p className="px-4 py-6 text-center text-[12px] text-front-300">No store profile yet.</p>
-          ) : null}
-
-          {profiles.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-2">
-              <span className="text-[12px] text-front-100">{p.label}</span>
-              <span className="text-[11px] text-front-300">{p.emailMasked}</span>
-              {p.isDefault ? (
-                <span className="rounded border border-primary-400/40 bg-primary-100 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-primary-700">
-                  default
-                </span>
-              ) : null}
-              {p.lastUsedAt ? (
-                <span className="text-[10px] text-front-300">used {p.lastUsedAt.slice(0, 10)}</span>
-              ) : null}
-
-              <div className="ml-auto flex items-center gap-1.5">
-                {!p.isDefault ? (
-                  <form action={makeDefaultProfile}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <IconButton label="Make default" type="submit">
-                      <IconStar size={13} />
-                    </IconButton>
-                  </form>
-                ) : (
-                  <span className="grid size-7 place-items-center text-primary-500">
-                    <IconStarFilled size={13} />
-                  </span>
-                )}
-                <IconButton
-                  label="Edit profile"
-                  onClick={() => {
-                    setAddingProfile(false);
-                    setEditingProfile(p);
-                  }}
-                >
-                  <IconPencil size={13} />
-                </IconButton>
-                <form action={removeProfile}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <IconButton label="Delete profile" type="submit" danger>
-                    <IconTrash size={13} />
-                  </IconButton>
-                </form>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {addingProfile || editingProfile ? (
-          <div className="border-t border-base-300 p-3">
-            <ProfileForm
-              editing={editingProfile}
-              onDone={() => {
-                setEditingProfile(null);
-                setAddingProfile(false);
-              }}
-            />
-          </div>
-        ) : null}
-      </section>
-
-      {/* addresses */}
       <section className="rounded-lg border border-base-300">
         <header className="flex items-center justify-between gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <div className="flex items-center gap-2">
@@ -447,12 +390,6 @@ export function SettingsPanels({ profiles, addresses }: { profiles: ProfileRow[]
           </div>
         ) : null}
       </section>
-
-      <p className="flex items-center gap-2 text-[11px] text-front-300">
-        <IconX size={12} className="opacity-0" />
-        Passwords are sealed with AES-256-GCM using CREDENTIALS_KEY before they touch the database, and are only
-        decrypted in the server action that logs in.
-      </p>
     </div>
   );
 }

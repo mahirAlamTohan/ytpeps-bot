@@ -12,8 +12,9 @@ import {
   IconBell,
 } from '@tabler/icons-react';
 import { db } from '@/lib/db';
-import { orders, products, profiles } from '@/lib/db/schema';
+import { orders, products } from '@/lib/db/schema';
 import { listNotifications, unreadCount } from '@/lib/notifications';
+import { activeProfile } from '@/lib/profiles';
 import { LatestEvent } from '@/components/latest-event';
 import { money, timeAgo } from '@/lib/format';
 import { BADGE, toneForKind } from '@/lib/tones';
@@ -91,11 +92,7 @@ export default function Dashboard() {
       .from(orders)
       .where(sql`payment_status = 'paid'`)
       .get()?.n ?? 0;
-  const profileCount =
-    db
-      .select({ n: sql<number>`count(*)` })
-      .from(profiles)
-      .get()?.n ?? 0;
+  const account = activeProfile();
 
   // "what happened today" — the +N badges
   const ordersToday = count(sql`created_at_api >= ${todayIso}`);
@@ -130,8 +127,8 @@ export default function Dashboard() {
             Live counts from the mirror. Alerts land here whenever the store changes something behind your back.
           </p>
         </div>
-        <span className="text-[11px] text-front-300">
-          {profileCount} store profile{profileCount === 1 ? '' : 's'}
+        <span className={`text-[11px] ${account ? 'text-front-200' : 'text-warning'}`}>
+          {account ? `ordering as ${account.label}` : 'no store account connected'}
         </span>
       </div>
 

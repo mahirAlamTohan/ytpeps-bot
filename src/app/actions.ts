@@ -27,25 +27,25 @@ export async function markReadAction(formData: FormData): Promise<void> {
   revalidatePath('/', 'layout');
 }
 
-/** "Run now" on /crons — force a single job past its interval. */
+/** "Run now" in Settings → Schedules — force a single job past its interval. */
 export async function runJobAction(formData: FormData): Promise<void> {
   const raw = formData.get('job');
   const id = typeof raw === 'string' ? raw : '';
   if (id !== 'sync' && id !== 'prune') return;
   await runDueJobs([id]);
-  revalidatePath('/crons');
+  revalidatePath('/settings');
   revalidatePath('/');
   revalidatePath('/logs');
 }
 
-/** On/off switch on /crons — a disabled job is skipped by the tick. */
+/** On/off switch in Settings → Schedules — a disabled job is skipped by the tick. */
 export async function toggleJobAction(formData: FormData): Promise<void> {
   const rawJob = formData.get('job');
   const job = typeof rawJob === 'string' ? rawJob : '';
   const enabled = formData.get('enabled') === '1';
   if (job !== 'sync' && job !== 'prune') return;
   setJobEnabled(job, enabled);
-  revalidatePath('/crons');
+  revalidatePath('/settings');
 }
 
 /**

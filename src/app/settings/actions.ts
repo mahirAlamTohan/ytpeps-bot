@@ -3,8 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { addresses, profiles } from '@/lib/db/schema';
-import { createProfile, deleteProfile, setDefaultProfile, updateProfile } from '@/lib/profiles';
+import { addresses } from '@/lib/db/schema';
+import { activeProfile, createProfile, deleteProfile } from '@/lib/profiles';
 import { saveSettings } from '@/lib/settings';
 import { DEFAULTS } from '@/lib/settings-schema';
 import { logActivity } from '@/lib/activity';
@@ -59,52 +59,41 @@ const num = (fd: FormData, key: string) => Number(fd.get(key) ?? 0) || 0;
 
 /* ------------------------------- profiles ------------------------------- */
 
-export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormState> {
-  const id = num(fd, 'id');
+export async function connectAccount(_prev: FormState, fd: FormData): Promise<FormState> {
   const label = str(fd, 'label');
-  const typed = str(fd, 'email').toLowerCase();
+  const email = str(fd, 'email').toLowerCase();
   const password = str(fd, 'password');
 
-  // Editing keeps whatever you leave blank — same rule as the password field.
-  const existing = id ? db.select().from(profiles).where(eq(profiles.id, id)).get() : undefined;
-  const email = typed !== '' ? typed : (existing?.email ?? '');
   if (!email.includes('@') || email.length < 5) return { ok: false, message: 'A valid store email is required.' };
-  if (!id && password.length < 6) return { ok: false, message: 'Password must be at least 6 characters.' };
+  if (password.length < 6) return { ok: false, message: 'Password must be at least 6 characters.' };
+  if (activeProfile()) return { ok: false, message: 'An account is already connected — disconnect it first.' };
 
   try {
-    if (id) {
-      updateProfile(id, { label, email, password: password || undefined });
-    } else {
-      createProfile({ label, email, password });
-    }
-    revalidatePath('/settings');
-    revalidatePath('/orders/new');
-    logActivity({
-      kind: 'profile',
-      level: 'success',
-      title: id ? 'Store profile updated' : 'Store profile added',
-      detail: `${label || '(no label)'} · ${email.replace(/^(.).*(@.*)$/, '$1•••$2')}`,
-      meta: { profileId: id || undefined },
-    });
-    return { ok: true, message: id ? 'Profile updated.' : 'Profile saved — password encrypted at rest.' };
+    createProfile({ label, email, password });
   } catch (err) {
-    logActivity({ kind: 'profile', level: 'danger', title: 'Profile save failed', detail: (err as Error).message });
-    return { ok: false, message: err instanceof Error ? err.message : 'Could not save the profile.' };
+    logActivity({ kind: 'profile', level: 'danger', title: 'Account connect failed', detail: (err as Error).message });
+    return { ok: false, message: err instanceof Error ? err.message : 'Could not connect the account.' };
   }
-}
-
-export async function removeProfile(fd: FormData): Promise<void> {
-  const id = num(fd, 'id');
-  if (id) deleteProfile(id);
-  logActivity({ kind: 'profile', level: 'warning', title: 'Store profile deleted', meta: { profileId: id } });
   revalidatePath('/settings');
   revalidatePath('/orders/new');
+  logActivity({
+    kind: 'profile',
+    level: 'success',
+    title: 'Store account connected',
+    detail: `${label || email.split('@')[0]} · ${email.replace(/^(.).*(@.*)$/, '$1•••$2')}`,
+  });
+  return { ok: true, message: 'Connected. The password is sealed at rest.' };
 }
 
-export async function makeDefaultProfile(fd: FormData): Promise<void> {
-  const id = num(fd, 'id');
-  if (id) setDefaultProfile(id);
-  logActivity({ kind: 'profile', title: 'Default store profile changed', meta: { profileId: id } });
+/**
+ * Soft delete: the row stays (orders keep their author) but it disappears from
+ * the desk and its sealed password is wiped, so it can never log in again.
+ */
+export async function disconnectAccount(): Promise<void> {
+  const row = activeProfile();
+  if (!row) return;
+  deleteProfile(row.id);
+  logActivity({ kind: 'profile', level: 'warning', title: 'Store account disconnected', meta: { profileId: row.id } });
   revalidatePath('/settings');
   revalidatePath('/orders/new');
 }

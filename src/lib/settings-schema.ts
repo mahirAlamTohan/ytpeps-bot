@@ -29,7 +29,7 @@ export const DEFAULTS: Record<string, string> = {
   'order.exampleText': DEFAULT_EXAMPLE,
   'order.freightFee': '85',
   'order.freeShippingAt': '600.01',
-  // cron — edited on /crons, not in the settings form
+  // cron — edited in Settings → Schedules, not in this form
   'cron.syncMinutes': '60',
   'cron.pruneMinutes': '1440',
   'cron.retentionDays': '30',
@@ -52,12 +52,12 @@ export type SettingGroup = {
   fields: SettingField[];
 };
 
-/** The only groups rendered on /settings. Crons have their own page. */
+/** The groups rendered in the settings form. Schedules sit below it. */
 export const SETTING_GROUPS: SettingGroup[] = [
   {
     id: 'store',
     title: 'Store connection',
-    description: 'Where orders are placed. Accounts live under Store profiles.',
+    description: 'Where orders are placed. The login itself lives under Store account, further down.',
     fields: [
       {
         key: 'ytpeps.baseUrl',

@@ -60,5 +60,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"
   },
-  "description": "Order desk for ytpeps.com — paste, price, place."
+  "description": "Order desk for ytpeps.com \u2014 paste, price, place.",
+  "packageManager": "bun@1.4.2"
 }

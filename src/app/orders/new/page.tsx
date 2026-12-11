@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { addresses, products } from '@/lib/db/schema';
-import { listProfiles } from '@/lib/profiles';
+import { profileView } from '@/lib/profiles';
 import { freightRules, getSetting } from '@/lib/settings';
 import { BulkOrderForm } from '@/components/bulk-order-form';
 
@@ -37,7 +37,8 @@ export default function NewOrderPage() {
     .from(addresses)
     .all();
 
-  const profiles = listProfiles();
+  const account = profileView();
+  const accountProp = account ? { label: account.label, emailMasked: account.emailMasked } : null;
   // In development the built-in fallback key still opens the row, so this only
   // warns where it will actually fail.
   const credentialsMissing = process.env.NODE_ENV === 'production' && !process.env.CREDENTIALS_KEY;
@@ -58,15 +59,15 @@ export default function NewOrderPage() {
       {credentialsMissing ? (
         <p className="mb-4 rounded-md border border-danger/40 bg-danger/[0.06] px-3 py-2 text-[12px] text-front-200">
           <span className="text-danger">CREDENTIALS_KEY is not set.</span> Live orders cannot read the saved store
-          password until it is, so quoting will fail. Set it in <code>.env</code> and restart — then re-save the store
-          password in Settings.
+          password until it is, so quoting will fail. Set it in <code>.env</code> and restart — then reconnect the store
+          account in Settings.
         </p>
       ) : null}
 
       <BulkOrderForm
         catalogue={catalogue}
         retired={retired}
-        profiles={profiles}
+        account={accountProp}
         addressBook={addressBook}
         ordersEnabled={process.env.ALLOW_ORDERS === 'true'}
         exampleText={getSetting('order.exampleText')}

@@ -4,7 +4,7 @@ import { DEFAULTS } from '@/lib/settings-schema';
 
 /**
  * Operator-editable configuration, stored in SQLite and edited from /settings
- * (or /crons for the schedules).
+ * (schedules are on the same page, below the form).
  *
  * Only boot-time runtime switches stay in the environment:
  *   ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY, APP_PASSWORD

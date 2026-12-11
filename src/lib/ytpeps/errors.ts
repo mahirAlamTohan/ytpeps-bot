@@ -44,7 +44,7 @@ export function describeStoreError(err: unknown, skuByProductId?: Map<number, st
   }
 
   if (err.status === 401 || err.status === 403) {
-    return 'The store refused the login. Check the email and password in Settings → Store profiles.';
+    return 'The store refused the login. Check the email and password in Settings → Store account (disconnect, then connect again).';
   }
   if (err.status === 404) {
     return 'The store answered "not found" — the API path in Settings may be wrong.';

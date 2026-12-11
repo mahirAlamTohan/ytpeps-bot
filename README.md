@@ -13,17 +13,17 @@ next.js (app router)  ─┬─ /login            the gate (one password → sig
                        ├─ /orders/new       paste an address + order list → price → order
                        ├─ /logs             activity stream (orders, edits, sync)
                        ├─ /notifications    alerts: tracking, status, cancellations
-                       ├─ /crons            jobs, on/off, intervals, run-now, cron line
-                       ├─ /settings         config + profiles (encrypted) + addresses
+                       ├─ /settings         config + schedules + account + addresses
                        ├─ /api/cron         system tick (runs whatever is due)
-                       ├─ /api/logs         poller   (new activity rows, session only)
                        └─ /api/health       json status (public, no counts of secret things)
 SQLite (WAL)  ←  drizzle orm  ←  src/lib/db/schema.ts
 ```
 
-Store logins live in `profiles`; the password is AES-256-GCM sealed with
-`CREDENTIALS_KEY` before insert and only decrypted inside the server action that
-logs in. Every order records which profile placed it.
+One store account, ever — the desk logs in as you. The password is AES-256-GCM
+sealed with `CREDENTIALS_KEY` before insert and only decrypted inside the server
+action that logs in. It cannot be edited: disconnecting is a soft delete that
+keeps the row (so past orders keep their author) and wipes the sealed password,
+after which a fresh account can be connected.
 
 ## Bulk order page
 
@@ -107,6 +107,11 @@ rate-limiting requests, nothing was placed — wait a minute"*, `5xx` →
 INSUFFICIENT_STOCK` → the store's own message, and every store call has a 20 s
 timeout so a silent stall cannot wedge the queue.
 
+## Package manager
+
+Bun only: `bun install`, `bun run <script>`, `bunx <bin>`. There is no
+`package-lock.json` — `bun.lock` is the lockfile.
+
 ## Access
 
 One operator, one password. `APP_PASSWORD` is the whole gate: signing in sets an
@@ -128,10 +133,10 @@ other page and route handler to `/login` without it.
 
 ```bash
 cp .env.example .env      # set CREDENTIALS_KEY, leave DEMO_MODE=true to start
-npm install
-npm run db:push           # create the sqlite tables
-npm run seed              # optional: 144 products + 2 sample orders from real captures
-npm run dev               # http://localhost:3000
+bun install
+bun run db:push           # create the sqlite tables
+bun run seed              # optional: 144 products + 2 sample orders from real captures
+bun run dev               # http://localhost:3000
 ```
 
 ## Production (the $10 VPS)
@@ -143,12 +148,12 @@ cp .env.example .env       # set APP_PASSWORD, SYNC_SECRET, CREDENTIALS_KEY,
                            # DEMO_MODE=false, ALLOW_ORDERS=false (flip later)
 
 # 2. install and build
-npm ci
-npm run db:push
-npm run build
+bun install --frozen-lockfile
+bun run db:push
+bun run build
 
 # 3. run it
-APP_PASSWORD=… SYNC_SECRET=… CREDENTIALS_KEY=… npm start   # next start -p 3000
+APP_PASSWORD=… SYNC_SECRET=… CREDENTIALS_KEY=… bun run start   # next start -p 3000
 ```
 
 `systemd` unit (`/etc/systemd/system/pilljot.service`):
@@ -207,15 +212,14 @@ Everything else is **stored in SQLite and edited at /settings** — no redeploy:
 |---|---|
 | Store URL, API path | Settings → Store connection |
 | Freight fee, free-freight threshold, example paste | Settings → Order desk |
-| Sync / prune intervals, retention, job switches | the /crons page |
-| Store logins (profiles), address book | Settings → Store profiles / Addresses |
+| Sync / prune intervals, retention, job switches | Settings → Schedules |
+| Store account, address book | Settings → Store account / Addresses |
 
 ## Activity log
 
 `/logs` is an append-only stream in the same SQLite file: every quote, placed
-order, failure, config save, profile and address edit, sync run and prune. It
-refreshes itself once a minute (`/api/logs?since=<id>`) and can be filtered by
-kind.
+order, failure, config save, account and address edit, sync run and prune. The
+page is server-rendered and re-read on navigation — no poller, no timer.
 
 ## Notifications
 
@@ -235,9 +239,9 @@ newer lands. A first import of an existing account is collapsed into one summary
 ("19 orders mirrored") instead of one alert per historical order. Nothing else
 pushes alerts — no email, no bot, by design.
 
-## Crons
+## Schedules
 
-`/crons` lists the jobs, each with an **on/off switch**, a **run now** button, the
+Settings → Schedules lists the jobs, each with an **on/off switch**, a **run now** button, the
 interval, when it last ran and when it is due. The system cron ticks **every
 minute** and the app decides what is due, so changing an interval needs no
 crontab edit:
@@ -263,16 +267,16 @@ crontab.
 Four cheap machines do the reading, so a human review starts from facts:
 
 ```bash
-npm run check         # everything below, in order — the gate before a commit
-npm run lint          # eslint 9 flat: strictTypeChecked + jsx-a11y
-npm run lint:fix
-npx tsc --noEmit      # types, including the .mjs parser via its .d.mts
-npm run test          # parser + tracking assertions
-npm run audit:dead    # knip: unused files, exports, dependencies
-npm run audit:rules   # ast-grep: structural rules in tools/astgrep
-npm run probe         # adversarial HTTP suite (needs a running server)
-npm run scenarios     # DB/state scenarios against a copy of the database
-npm run format        # prettier
+bun run check         # everything below, in order — the gate before a commit — run it with bun
+bun run lint          # eslint 9 flat: strictTypeChecked + jsx-a11y
+bun run lint:fix
+bunx tsc --noEmit      # types, including the .mjs parser via its .d.mts
+bun run test          # parser + tracking assertions
+bun run audit:dead    # knip: unused files, exports, dependencies
+bun run audit:rules   # ast-grep: structural rules in tools/astgrep
+bun run probe         # adversarial HTTP suite (needs a running server)
+bun run scenarios     # DB/state scenarios against a copy of the database
+bun run format        # prettier
 ```
 
 `tools/astgrep` holds the rules that lint cannot express — array index as a
@@ -286,9 +290,7 @@ shadcn/ui components over a three-tier token system: `base-100` page, `base-200`
 card, `base-300` inner surface; `front-100/200/300` text tiers; `primary-100..900`
 blue; `info/success/warning/danger` + `*-bg` pairs.
 
-Dark is the default; the toggle writes `localStorage['ytpeps.theme']` and flips
-`.dark` on `<html>` before paint (inline script in `layout.tsx`, no flash, no
-`next-themes`). To rebrand, change the nine `--primary-*` values in `globals.css` —
+Light only — one palette, no toggle, no `localStorage` theme key, no flash. To rebrand,change the nine `--primary-*` values in `globals.css` —
 nothing else.
 
 ## Docs

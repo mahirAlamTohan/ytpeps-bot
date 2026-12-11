@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AppShell } from '@/components/app-shell';
-import { db } from '@/lib/db';
-import { profiles } from '@/lib/db/schema';
+import { activeProfile } from '@/lib/profiles';
 import { unreadCount } from '@/lib/notifications';
 import { authConfigured } from '@/lib/auth';
 
@@ -15,41 +14,25 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0e14' },
-    { media: '(prefers-color-scheme: light)', color: '#f7f8fa' },
-  ],
+  themeColor: '#f7f8fa',
 };
 
-// Dark by default; the toggle writes localStorage and flips the class.
-const themeScript = `
-try {
-  var t = localStorage.getItem('pilljot.theme') || localStorage.getItem('ytpeps.theme');
-  var dark = t ? t === 'dark' : true;
-  document.documentElement.classList.toggle('dark', dark);
-} catch (e) { document.documentElement.classList.add('dark'); }
-`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  let activeProfile: string | null = null;
+  let activeAccount: string | null = null;
   let unread = 0;
   try {
-    const rows = db.select().from(profiles).all();
-    activeProfile = (rows.find((p) => p.isDefault) ?? rows[0])?.label ?? null;
+    activeAccount = activeProfile()?.label ?? null;
     unread = unreadCount();
   } catch {
-    activeProfile = null;
+    activeAccount = null;
   }
 
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en">
       <body className="min-h-dvh bg-base-100 text-front-100">
         <AppShell
           ordersEnabled={process.env.ALLOW_ORDERS === 'true'}
-          profileLabel={activeProfile}
+          profileLabel={activeAccount}
           unread={unread}
           authEnabled={authConfigured()}
         >

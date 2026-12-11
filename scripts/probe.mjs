@@ -62,13 +62,6 @@ if (PASSWORD) {
     ok(!(await res.text()).includes('YT1'), 'body must not contain order numbers');
   });
 
-  await t('anonymous /api/logs is not JSON', async () => {
-    const res = await get('/api/logs');
-    eq(res.status, 307, 'status');
-    const body = await res.text();
-    ok(!body.includes('"rows"'), 'body must not contain activity rows');
-  });
-
   await t('forged mac is rejected', async () => {
     const res = await get('/orders', { headers: { cookie: `pj_session=${Date.now()}.deadbeef` } });
     eq(res.status, 307, 'status');
@@ -89,13 +82,6 @@ if (PASSWORD) {
     const res = await get('/orders', { headers: { cookie: SESSION } });
     eq(res.status, 200, 'status');
     ok((await res.text()).includes('Orders'), 'page should render');
-  });
-
-  await t('valid session opens /api/logs', async () => {
-    const res = await get('/api/logs', { headers: { cookie: SESSION } });
-    eq(res.status, 200, 'status');
-    const body = await res.json();
-    ok(Array.isArray(body.rows), 'rows should be an array');
   });
 
   await t('login page is reachable and carries no session', async () => {
@@ -179,19 +165,6 @@ await t('oversized url does not 500', async () => {
   ok(res.status < 500, `status ${res.status}`);
 });
 
-await t('wrong method on /api/logs is 405', async () => {
-  const res = await get('/api/logs', { method: 'PUT', headers: SESSION ? { cookie: SESSION } : {} });
-  eq(res.status, 405, 'status');
-});
-
-await t('log cursor is garbage-tolerant', async () => {
-  for (const since of ['abc', '-5', '1e309', '', '99999999999999999999']) {
-    const res = await get(`/api/logs?since=${encodeURIComponent(since)}`, {
-      headers: SESSION ? { cookie: SESSION } : {},
-    });
-    ok(res.status < 500, `since=${since} → ${res.status}`);
-  }
-});
 
 await t('a Server Action POST without a session gets JSON, not a redirect', async () => {
   // A 307 to an HTML page is not followable by React's action protocol; it

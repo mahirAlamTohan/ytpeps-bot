@@ -1,13 +1,12 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { products, profiles } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { products } from '@/lib/db/schema';
 import { getClient } from '@/lib/ytpeps/client';
 import { describeStoreError } from '@/lib/ytpeps/errors';
 import { mapLimit } from '@/lib/async';
 import { parseBulkOrder, resolveItems, suggestProducts } from '@/lib/parse-order.mjs';
-import { credentialsFor, markUsed } from '@/lib/profiles';
+import { activeProfile, credentialsFor, markUsed } from '@/lib/profiles';
 import { recallOrder, rememberOrder, withOrderQueue } from '@/lib/order-queue';
 import { createHash } from 'node:crypto';
 import { logActivity } from '@/lib/activity';
@@ -91,9 +90,8 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     };
   });
 
-  const profileIdRaw = Number(formData.get('profileId') ?? 0);
-  const profile = profileIdRaw ? db.select().from(profiles).where(eq(profiles.id, profileIdRaw)).get() : null;
-  const profileLabel = profile?.label ?? 'no profile';
+  const profile = activeProfile();
+  const profileLabel = profile?.label ?? 'no account';
 
   const creds = profile
     ? credentialsFor(profile.id)

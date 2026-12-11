@@ -31,6 +31,10 @@ if (!g.__sqlite) {
   if (!columns.some((c) => c.name === 'available')) {
     sqlite.exec('alter table products add column available integer not null default 1');
   }
+  const profileColumns = sqlite.prepare('pragma table_info(profiles)').all() as { name: string }[];
+  if (!profileColumns.some((c) => c.name === 'deleted_at')) {
+    sqlite.exec('alter table profiles add column deleted_at text');
+  }
   g.__sqlite = sqlite;
   g.__db = drizzle(sqlite, { schema });
 }

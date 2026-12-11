@@ -77,7 +77,7 @@ export function ConfigForm({ values }: { values: Record<string, string> }) {
         {state.message ? (
           <span className={`text-[11px] ${state.ok ? 'text-success' : 'text-danger'}`}>{state.message}</span>
         ) : null}
-        <span className="ml-auto text-[11px] text-front-300">Schedules and job switches live on the Crons page.</span>
+        <span className="ml-auto text-[11px] text-front-300">Schedules and job switches live below this form.</span>
       </div>
     </form>
   );

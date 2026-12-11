@@ -12,7 +12,6 @@ assumes anyone with the URL is hostile until they prove they have the password.
 | Any page (`/`, `/orders`, `/settings`, …) | the internet | `src/proxy.ts` — session cookie signed with `AUTH_SECRET`; unset password in production = 503 |
 | Server Actions (place order, save settings, mark read) | the internet | same gate; each action re-checks its input |
 | `POST /api/cron` | the internet | `x-sync-secret`; **fails closed** when the secret is unset |
-| `GET /api/logs` | the internet | session cookie only (it carries customer names) |
 | `GET /api/health` | the internet | public by design; counts and `ok` only — no store URL, no error text |
 | SQLite file | the process | file permissions; passwords AES-256-GCM with `CREDENTIALS_KEY` |
 | The store API | the process | `ALLOW_ORDERS` gate; quotes are read-only |
@@ -21,14 +20,13 @@ assumes anyone with the URL is hostile until they prove they have the password.
 
 Every case below is executed, not imagined: `scripts/probe.mjs` for HTTP and
 session behaviour, `scripts/test-parse.mjs` for hostile pastes, both wired into
-`npm run check`.
+`bun run check`.
 
 ### Gate and session
 
 | Case | Expected |
 |---|---|
 | `GET /` with no cookie | 307 → `/login`, no order data in the body |
-| `GET /api/logs` with no cookie | 307, body contains no `"rows"` |
 | Cookie with a forged MAC | 307 |
 | Cookie signed with a different key | 307 |
 | Cookie older than 30 days | 307 |
@@ -54,7 +52,6 @@ session behaviour, `scripts/test-parse.mjs` for hostile pastes, both wired into
 | `/../package.json`, `/%2e%2e%2f…` | never served as a file |
 | Unknown path | 404 |
 | 6 kB query string | not a 500 |
-| `PUT /api/logs` | 405 |
 | `since=abc`, `since=-5`, `since=1e309`, `since=99999999999999999999` | 200 with rows, no crash |
 | Response headers | `x-frame-options: DENY`, `nosniff`, `referrer-policy` |
 

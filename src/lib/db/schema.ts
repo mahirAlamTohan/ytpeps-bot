@@ -139,11 +139,12 @@ export const profiles = sqliteTable('profiles', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   lastUsedAt: text('last_used_at'),
+  /** soft delete: the row stays so orders keep their author; the UI hides it. */
+  deletedAt: text('deleted_at'),
 });
 
 /**
- * Everything the operator does, in one append-only stream.
- * The /logs page reads this; /api/logs lets it poll for new rows.
+ * Everything the operator does, in one append-only stream, read by /logs.
  */
 export const activity = sqliteTable(
   'activity',
@@ -190,7 +191,7 @@ export const kv = sqliteTable('kv', {
 /**
  * Operator-editable configuration. Everything that is not a boot-time runtime
  * switch (ALLOW_ORDERS, DATABASE_URL, SYNC_SECRET, CREDENTIALS_KEY, APP_PASSWORD)
- * lives here and is edited from /settings or /crons. Passwords live in
+ * lives here and is edited from /settings. Passwords live in
  * `profiles` and are AES-sealed there.
  */
 export const settings = sqliteTable('settings', {

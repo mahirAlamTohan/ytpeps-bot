@@ -7,13 +7,11 @@ import {
   IconReceipt2,
   IconSquarePlus,
   IconListDetails,
-  IconClockPlay,
   IconBell,
   IconPill,
 } from '@tabler/icons-react';
 import { Settings2 } from 'lucide-react';
 import { useLinkStatus } from 'next/link';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { Spinner } from '@/components/spinner';
 import { logoutAction } from '@/app/login/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -23,7 +21,6 @@ const NAV = [
   { href: '/orders', label: 'Orders', icon: IconReceipt2 },
   { href: '/orders/new', label: 'Make order', icon: IconSquarePlus },
   { href: '/logs', label: 'Logs', icon: IconListDetails },
-  { href: '/crons', label: 'Crons', icon: IconClockPlay },
 ] as const;
 
 /** The route-level loading files strand this app's Suspense boundary, so the
@@ -134,8 +131,6 @@ export function AppShell({
                   {unread ? `${unread} unread event${unread === 1 ? '' : 's'}` : 'No new events'}
                 </TooltipContent>
               </Tooltip>
-
-              <ThemeToggle />
 
               <Tooltip>
                 <TooltipTrigger asChild>

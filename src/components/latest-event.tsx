@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { IconArrowRight, IconBell, IconX } from '@tabler/icons-react';
 import { timeAgo } from '@/lib/format';
@@ -18,56 +18,31 @@ type Event = {
   readAt: string | null;
 } | null;
 
-const KEY = 'pilljot.dismissed-event';
-
 /**
- * The single "latest event" strip on the dashboard. Closing it marks the event
- * read (so the bell agrees) and remembers the dismissal per event id — it stays
- * closed until something newer happens. Dashboard only.
+ * The unread banner on the dashboard: the newest event shows at the top until
+ * it has been read. Nothing is remembered in the browser — the server is the
+ * only state, so the banner cannot disagree with the bell. A read event simply
+ * never renders here; the full stream lives on /notifications.
  */
 export function LatestEvent({ event }: { event: Event }) {
-  const [hidden, setHidden] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const [, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (!event) {
-      setHidden(true);
-      return;
-    }
-    let dismissed: number | null = null;
-    try {
-      dismissed = Number(localStorage.getItem(KEY));
-    } catch {
-      dismissed = null;
-    }
-    setHidden(dismissed === event.id);
-  }, [event]);
-
-  if (!event || hidden) return null;
+  if (!event || event.readAt || hidden) return null;
   const tone = toneForKind(event.kind, event.level);
 
   const dismiss = () => {
     setHidden(true);
-    try {
-      localStorage.setItem(KEY, String(event.id));
-    } catch {
-      /* private mode — nothing to remember */
-    }
-    // Closing counts as reading it, so the bell and this strip cannot disagree.
-    if (!event.readAt) {
-      const fd = new FormData();
-      fd.set('id', String(event.id));
-      startTransition(() => {
-        void markReadAction(fd);
-      });
-    }
+    const fd = new FormData();
+    fd.set('id', String(event.id));
+    startTransition(() => {
+      void markReadAction(fd);
+    });
   };
 
   return (
     <div
-      className={`mb-4 flex animate-[fade-in_160ms_ease-out] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-base-300 border-l-2 bg-base-200 px-3 py-2 ${
-        ACCENT_LEFT[tone]
-      }`}
+      className={`mb-4 flex animate-[fade-in_160ms_ease-out] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-base-300 border-l-2 bg-base-200 px-3 py-2 ${ACCENT_LEFT[tone]}`}
       role="status"
     >
       <IconBell size={13} className={`shrink-0 ${TEXT[tone]}`} />
@@ -89,8 +64,8 @@ export function LatestEvent({ event }: { event: Event }) {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss and mark read"
-        title="Dismiss and mark read"
+        aria-label="Mark read"
+        title="Mark read"
         className="grid size-5 shrink-0 place-items-center rounded-sm text-front-300 transition-colors hover:bg-base-300 hover:text-front-100"
       >
         <IconX size={12} />
