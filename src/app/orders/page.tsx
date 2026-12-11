@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 
-import { desc } from 'drizzle-orm';
+import { desc, sql } from 'drizzle-orm';
 import { IconTruck, IconPackage, IconClockHour4, IconBan, IconInbox } from '@tabler/icons-react';
 import { db } from '@/lib/db';
 import { orders, orderItems, profiles } from '@/lib/db/schema';
@@ -29,7 +29,14 @@ function Status({ value }: { value: string }) {
 }
 
 export default async function OrdersPage() {
-  const rows = db.select().from(orders).orderBy(desc(orders.id)).all();
+  // Bounded read: the table is the working set, not the archive.
+  const LIMIT = 500;
+  const rows = db.select().from(orders).orderBy(desc(orders.id)).limit(LIMIT).all();
+  const total =
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(orders)
+      .get()?.n ?? rows.length;
   const items = db.select().from(orderItems).all();
   const byOrder = items.reduce<Record<number, typeof items>>((acc, i) => {
     (acc[i.orderId] ??= []).push(i);
@@ -48,7 +55,9 @@ export default async function OrdersPage() {
             on ytpeps.com.
           </p>
         </div>
-        <span className="tabular text-[11px] text-front-300">{rows.length} orders</span>
+        <span className="tabular text-[11px] text-front-300">
+          {total > rows.length ? `latest ${rows.length} of ${total} orders` : `${rows.length} orders`}
+        </span>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-base-300">

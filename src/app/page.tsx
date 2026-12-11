@@ -16,16 +16,10 @@ import { orders, products, profiles } from '@/lib/db/schema';
 import { listNotifications, unreadCount } from '@/lib/notifications';
 import { LatestEvent } from '@/components/latest-event';
 import { money, timeAgo } from '@/lib/format';
+import { BADGE, toneForKind } from '@/lib/tones';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const STATUSES = ['pending', 'packed', 'shipped', 'received', 'cancelled'] as const;
-
-const EVENT_TONE: Record<string, string> = {
-  success: 'border-success/40 text-success',
-  warning: 'border-warning/40 text-warning',
-  danger: 'border-danger/40 text-danger',
-  info: 'border-base-300 text-front-300',
-};
 
 function Kpi({
   value,
@@ -276,7 +270,7 @@ export default function Dashboard() {
                 )}
                 <span
                   className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] ${
-                    EVENT_TONE[e.level] ?? EVENT_TONE.info
+                    BADGE[toneForKind(e.kind, e.level)]
                   }`}
                 >
                   {e.kind}

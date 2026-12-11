@@ -13,11 +13,25 @@ import type { FormState } from './state';
 // A "use server" module may only export async functions — the form state type
 // and its initial value live in ./state.ts.
 
+/** A value this long is a mistake or an attack, never a setting. */
+const MAX_VALUE = 20_000;
+const NUMERIC_KEYS = new Set(['order.freightFee', 'order.freeShippingAt']);
+
 export async function saveConfig(_prev: FormState, fd: FormData): Promise<FormState> {
   const entries: Record<string, string> = {};
   for (const [key, value] of fd.entries()) {
     // Next.js appends $ACTION_* bookkeeping fields to every server-action FormData.
-    if (typeof value === 'string' && !key.startsWith('$') && Object.hasOwn(DEFAULTS, key)) entries[key] = value;
+    if (typeof value !== 'string' || key.startsWith('$') || !Object.hasOwn(DEFAULTS, key)) continue;
+    if (value.length > MAX_VALUE) {
+      return { ok: false, message: `"${key}" is too long (${value.length} chars, max ${MAX_VALUE}).` };
+    }
+    if (NUMERIC_KEYS.has(key)) {
+      const n = Number(value);
+      if (value.trim() === '' || !Number.isFinite(n) || n < 0) {
+        return { ok: false, message: `"${key}" must be a number of 0 or more.` };
+      }
+    }
+    entries[key] = value;
   }
   try {
     saveSettings(entries);

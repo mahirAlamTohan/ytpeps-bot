@@ -7,7 +7,7 @@ import { runDueJobs, setJobEnabled } from '@/lib/cron';
 /** "Mark all read" on the dashboard events panel, /notifications and the bell. */
 export async function markAllReadAction(): Promise<void> {
   markAllRead();
-  revalidatePath('/');
+  revalidatePath('/', 'layout'); // the bell lives in the root layout
   revalidatePath('/logs');
   revalidatePath('/notifications');
 }
@@ -19,7 +19,7 @@ export async function markReadAction(formData: FormData): Promise<void> {
   if (!Number.isInteger(id)) return;
   markRead(id);
   revalidatePath('/notifications');
-  revalidatePath('/');
+  revalidatePath('/', 'layout');
 }
 
 /** "Run now" on /crons — force a single job past its interval. */

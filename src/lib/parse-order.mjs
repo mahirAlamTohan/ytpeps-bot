@@ -328,13 +328,16 @@ export function parseOrderLine(line) {
 
   const id = idTokens.join(' ').replace(/\s+/g, ' ').trim();
   if (!id) return null;
+  // A pasted blob is not a product name: cap the identifier so one hostile line
+  // cannot carry kilobytes into the DB, an alert, or the store request.
+  if (id.length > 80) return null;
   if (!/[A-Za-z]/.test(id)) return null;
   if (!/^[A-Za-z0-9][A-Za-z0-9 ._+&/-]*$/.test(id)) return null;
   if (!Number.isInteger(qty) || qty < 1 || qty > 9999) return null;
 
   // a single token that carries a digit is a SKU and gets normalised
   const looksLikeSku = !/\s/.test(id) && /\d/.test(id);
-  return { sku: looksLikeSku ? id.toUpperCase() : id, qty, raw };
+  return { sku: looksLikeSku ? id.toUpperCase() : id, qty, raw: raw.slice(0, 200) };
 }
 
 /** `TSM10` / `tsm 10` / `BPC-157` → comparison key. */

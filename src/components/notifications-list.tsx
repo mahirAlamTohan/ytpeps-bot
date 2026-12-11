@@ -6,6 +6,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { markReadAction } from '@/app/actions';
 import { clockTime, timeAgoAt } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
+import { BADGE, toneForKind } from '@/lib/tones';
 
 type NotificationRow = {
   id: number;
@@ -19,16 +20,10 @@ type NotificationRow = {
   readAt: string | null;
 };
 
-const TONE: Record<string, string> = {
-  success: 'border-success/40 text-success',
-  warning: 'border-warning/40 text-warning',
-  danger: 'border-danger/40 text-danger',
-  info: 'border-base-300 text-front-300',
-};
-
 const FILTERS = [
   { id: 'all', label: 'Everything' },
   { id: 'unread', label: 'Unread' },
+  { id: 'order', label: 'Orders' },
   { id: 'tracking', label: 'Tracking' },
   { id: 'status', label: 'Status' },
   { id: 'rejected', label: 'Cancelled' },
@@ -94,8 +89,8 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
                 <span className="size-1.5 shrink-0" />
               )}
               <span
-                className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] ${
-                  TONE[n.level] ?? TONE.info
+                className={`w-[68px] shrink-0 rounded-sm border py-0.5 text-center text-[10px] uppercase tracking-[0.08em] ${
+                  BADGE[toneForKind(n.kind, n.level)]
                 }`}
               >
                 {n.kind}
@@ -119,11 +114,11 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
                   read
                 </span>
               ) : (
-                <form action={markReadAction} className="w-[74px] shrink-0 text-right">
+                <form action={markReadAction} className="w-[84px] shrink-0 text-right">
                   <input type="hidden" name="id" value={n.id} />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-md border border-base-300 px-1.5 py-0.5 text-[10px] text-front-300 transition-colors hover:border-primary-400 hover:text-front-100"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-base-300 px-2 py-1 text-[10px] text-front-300 transition-colors hover:border-primary-400 hover:text-front-100"
                   >
                     <IconCheck size={10} />
                     mark read

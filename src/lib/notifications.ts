@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { notifications } from '@/lib/db/schema';
 
 export type NotificationKind = 'tracking' | 'rejected' | 'order' | 'status' | 'sync' | 'system';
-export type NotificationLevel = 'info' | 'success' | 'warning' | 'danger';
+export type NotificationLevel = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 
 export type Notification = {
   id: number;
@@ -15,6 +15,20 @@ export type Notification = {
   href: string | null;
   orderNo: string | null;
   readAt: string | null;
+};
+
+/**
+ * The colour of an alert is decided by what happened, not by the caller:
+ * order → success, tracking → info, cancel → danger, everything else neutral.
+ * A caller may still override `level`, but then it owns the mismatch.
+ */
+const LEVEL_BY_KIND: Record<NotificationKind, NotificationLevel> = {
+  tracking: 'info',
+  order: 'success',
+  rejected: 'danger',
+  sync: 'danger',
+  status: 'neutral',
+  system: 'neutral',
 };
 
 /** Best effort — an alert must never break the job that produced it. */
@@ -31,7 +45,7 @@ export function notify(input: {
       .values({
         at: new Date().toISOString(),
         kind: input.kind,
-        level: input.level ?? 'info',
+        level: input.level ?? LEVEL_BY_KIND[input.kind],
         title: input.title.slice(0, 200),
         detail: input.detail?.slice(0, 1000) ?? null,
         href: input.href ?? null,

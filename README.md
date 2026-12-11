@@ -242,6 +242,7 @@ npx tsc --noEmit      # types, including the .mjs parser via its .d.mts
 npm run test          # parser + tracking assertions
 npm run audit:dead    # knip: unused files, exports, dependencies
 npm run audit:rules   # ast-grep: structural rules in tools/astgrep
+npm run probe         # adversarial HTTP suite (needs a running server)
 npm run format        # prettier
 ```
 
@@ -265,5 +266,6 @@ nothing else.
 
 - `docs/ytpeps-api.md` — the reverse-engineered store API (auth, endpoints, gotchas)
 - `docs/architecture.md` — why this shape, sizing, cron, SQLite limits
+- `docs/hardening.md` — threat model, the full abuse matrix, colour contract
 - `docs/captures/` — the raw responses this was built from
 - `data/products.json` — 144-product catalogue snapshot

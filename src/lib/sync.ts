@@ -165,7 +165,6 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
         } else {
           notify({
             kind: 'status',
-            level: order.status === 'shipped' ? 'success' : 'info',
             title: `${order.orderNo} → ${order.status}`,
             detail: `Moved from ${prev.status}${order.status === 'packed' ? ' — paid and packed' : ''}`,
             href: '/orders',
@@ -177,7 +176,6 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
       if (t.trackingNo && !prev.trackingNo) {
         notify({
           kind: 'tracking',
-          level: 'success',
           title: `Tracking for ${order.orderNo}`,
           detail: `${t.carrier ? `${t.carrier} · ` : ''}${t.trackingNo}`,
           href: '/orders',
@@ -256,7 +254,6 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
     for (const o of fresh) {
       notify({
         kind: 'order',
-        level: 'info',
         title: `New order ${o.orderNo}`,
         detail: `${o.recipient ?? 'unknown recipient'} · $${o.total.toFixed(2)} · ${o.status}`,
         href: '/orders',
@@ -267,7 +264,6 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
   } else if (fresh.length > 3) {
     notify({
       kind: 'order',
-      level: 'info',
       title: `${fresh.length} orders mirrored`,
       detail: `Newest: ${fresh[0].orderNo} — ${fresh[0].recipient ?? 'unknown'} · $${fresh[0].total.toFixed(2)}`,
       href: '/orders',

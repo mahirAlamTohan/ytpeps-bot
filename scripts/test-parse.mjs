@@ -196,4 +196,89 @@ check('an unknown product suggests something close', () => {
   assert.deepEqual(suggestProducts('zzz', catalogue), []);
 });
 
+/* ---- abuse: the parser must never throw, whatever a customer pastes ---- */
+
+const NL = String.fromCharCode(10);
+const block = (addr, items) => [...addr, 'Order', ...items].join(NL);
+const good = ['Name: X', 'Address: 1 St', 'City: C', 'Postal code: 9', 'phone no: +1 555 0100'];
+
+check('abuse: empty and whitespace pastes are refusals, not crashes', () => {
+  for (const input of ['', '   ', NL + NL + NL, '\t\t']) {
+    const r = parseBulkOrder(input);
+    assert.equal(r.ok, false);
+    assert.ok(r.warnings.length > 0, 'should say something helpful');
+  }
+});
+
+check('abuse: only the separator word', () => {
+  const r = parseBulkOrder(block([], []));
+  assert.equal(r.ok, false);
+  assert.match(r.warnings.join(' '), /address|name|phone/i);
+});
+
+check('abuse: 100k characters does not hang or throw', () => {
+  const junk = 'A'.repeat(100_000);
+  const started = Date.now();
+  const r = parseBulkOrder(block(good, ['RT30 2']) + NL + junk);
+  assert.ok(Date.now() - started < 3000, 'parser too slow');
+  assert.equal(typeof r.ok, 'boolean');
+});
+
+check('abuse: null bytes and RTL override survive', () => {
+  const messy = block(
+    ['Name: A' + String.fromCharCode(0) + 'B', 'Address: 1 St' + String.fromCharCode(0x202e) + 'evil', 'City: C', 'Postal code: 9', 'phone: 5550100'],
+    ['RT30' + String.fromCharCode(0) + ' 2'],
+  );
+  const r = parseBulkOrder(messy);
+  assert.equal(typeof r.ok, 'boolean');
+  assert.ok(Array.isArray(r.items));
+});
+
+check('abuse: HTML and SQL in the address stay inert strings', () => {
+  const hostile = block(
+    ['Name: <script>alert(1)</script>', "Address: 1 DROP TABLE orders; --", 'City: C', 'Postal code: 9', 'phone: 5550100'],
+    ['RT30 1'],
+  );
+  const r = parseBulkOrder(hostile);
+  assert.match(r.address.name, /<script>/, 'text is preserved verbatim');
+  assert.match(r.address.street, /DROP TABLE/);
+});
+
+check('abuse: absurd quantities are refused, not multiplied', () => {
+  for (const qty of ['0', '99999999999999', '1e9']) {
+    const r = parseBulkOrder(block(good, ['RT30 ' + qty]));
+    assert.equal(r.items.length, 0, 'qty ' + qty + ' should be rejected');
+  }
+  // a dash is a separator, so "-3" is the same line as "3"
+  assert.equal(parseBulkOrder(block(good, ['RT30 -3'])).items[0].qty, 3);
+});
+
+check('abuse: 200 duplicate lines merge into one sensible item', () => {
+  const r = parseBulkOrder(block(good, Array.from({ length: 200 }, () => 'RT30 1')));
+  assert.equal(r.items.length, 1, 'one line after merge');
+  assert.equal(r.items[0].qty, 200, 'quantities sum');
+});
+
+check('abuse: a 10k-character SKU is rejected quietly', () => {
+  const r = parseBulkOrder(block(good, ['Z'.repeat(10_000) + ' 1']));
+  assert.equal(r.items.length, 0);
+  assert.equal(typeof r.ok, 'boolean');
+});
+
+check('abuse: emoji and accents survive the round trip', () => {
+  const r = parseBulkOrder(
+    block(['Name: Zoe 🧪', 'Address: 1 St', 'City: C', 'Postal code: 9', 'phone: 5550100'], ['RT30 1']),
+  );
+  assert.match(r.address.name, /🧪/);
+  assert.equal(r.ok, true);
+});
+
+check('abuse: mixed CRLF/LF and stray tabs', () => {
+  const input = ['Name: X', 'Address: 1 St', 'City: C', 'Postal code: 9', 'phone: 5550100', 'Order', 'RT30\t2'].join(
+    String.fromCharCode(13) + NL,
+  );
+  const r = parseBulkOrder(input);
+  assert.equal(r.items[0].qty, 2);
+});
+
 console.log(`\n${passed} check(s) passed`);

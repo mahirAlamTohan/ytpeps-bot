@@ -5,6 +5,7 @@ import { IconRefresh, IconChevronRight, IconActivity } from '@tabler/icons-react
 import type { ActivityRow } from '@/lib/activity';
 import { clockTime } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
+import { BADGE, TEXT, toneForLevel } from '@/lib/tones';
 
 const FILTERS = [
   { id: 'all', label: 'Everything' },
@@ -15,23 +16,6 @@ const FILTERS = [
   { id: 'address', label: 'Addresses' },
   { id: 'sync', label: 'Sync' },
 ] as const;
-
-const TONE: Record<string, string> = {
-  info: 'border-base-300 text-front-200',
-  success: 'border-success/40 text-success',
-  warning: 'border-warning/40 text-warning',
-  danger: 'border-danger/40 text-danger',
-};
-
-const KIND_TONE: Record<string, string> = {
-  order: 'text-primary-500',
-  order_failed: 'text-danger',
-  config: 'text-front-200',
-  profile: 'text-front-200',
-  address: 'text-front-200',
-  sync: 'text-info',
-  auth: 'text-warning',
-};
 
 function dayKey(iso: string) {
   return iso.slice(0, 10);
@@ -174,12 +158,12 @@ export function LogsTable({ initial, cursor: initialCursor }: { initial: Activit
                   <time className="tabular shrink-0 text-[11px] text-front-300">{clockTime(r.at)}</time>
                   <span
                     className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] ${
-                      TONE[r.level] ?? TONE.info
+                      BADGE[toneForLevel(r.level)]
                     }`}
                   >
                     {r.kind.replace('_', ' ')}
                   </span>
-                  <span className={`text-[12px] ${KIND_TONE[r.kind] ?? 'text-front-100'}`}>{r.title}</span>
+                  <span className={`text-[12px] ${TEXT[toneForLevel(r.level)]}`}>{r.title}</span>
                 </div>
                 {r.detail ? (
                   <details className="group mt-0.5 pl-[52px]">
