@@ -79,6 +79,28 @@ The preview is client-side and instant; the server action re-parses the same tex
 before touching the store, so what you see is what gets ordered. Quote and order go
 through the same endpoints the website uses (`/order-quotes` → `/orders`).
 
+## Order safety
+
+Three things stand between a paste and a real order:
+
+- **One at a time.** `src/lib/order-queue.ts` takes a SQLite lease (30 s wait,
+  2 min stale takeover, refreshed while a long placement runs) so two tabs,
+  two devices or two processes cannot interleave on the store's per-account
+  cart. A second submit waits, then either runs or says
+  *"another order is being placed right now"*.
+- **Once per order.** A 15-minute fingerprint of (login, ship-to, lines) means a
+  double click, a retry after a timeout or a second tab returns the order that
+  already exists instead of buying it again.
+- **Cancel from the desk.** Rows that are `pending` + `unpaid` get a **cancel**
+  control; the action re-checks both fields before calling the store, then
+  mirrors the new status immediately.
+
+Store edge cases get sentences rather than status dumps: `429` → *"the store is
+rate-limiting requests, nothing was placed — wait a minute"*, `5xx` →
+*"the store is not answering properly, nothing was placed"*, `409
+INSUFFICIENT_STOCK` → the store's own message, and every store call has a 20 s
+timeout so a silent stall cannot wedge the queue.
+
 ## Access
 
 One operator, one password. `APP_PASSWORD` is the whole gate: signing in sets an
@@ -243,6 +265,7 @@ npm run test          # parser + tracking assertions
 npm run audit:dead    # knip: unused files, exports, dependencies
 npm run audit:rules   # ast-grep: structural rules in tools/astgrep
 npm run probe         # adversarial HTTP suite (needs a running server)
+npm run scenarios     # DB/state scenarios against a copy of the database
 npm run format        # prettier
 ```
 

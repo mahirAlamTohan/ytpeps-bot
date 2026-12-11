@@ -97,6 +97,19 @@ Browser-verified (not scriptable over HTTP):
 | `sessionStorage`/`localStorage` poisoned (`theme=nonsense`, `dismissed-event=abc`) | app renders, theme falls back, strip still shows |
 | Notification filter with no matches | "Nothing in this filter." |
 
+### Concurrency (verified against the live store)
+
+| Case | Result |
+|---|---|
+| Two browsers submit different orders in the same second | two distinct orders, each containing only its own lines (no cart mixing) |
+| Same paste submitted twice (same tab, page reloaded between) | second submit returns the first order number — nothing new bought |
+| A placement that fails validation | no order, no orphan address (the rollback deletes the address it created) |
+| Order placed, then cancelled from the desk | store returns `cancelled`, mirror updated, zero `pending`+`unpaid` left |
+
+The cart is per account and the store's `POST /orders` consumes a single-use
+quote token, so the queue is what keeps the *cart* (and any retry) from
+belonging to the wrong customer.
+
 ### Bugs these scenarios found
 
 - **A missing `CREDENTIALS_KEY` crashed the order action** — the throw escaped the

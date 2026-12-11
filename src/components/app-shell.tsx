@@ -12,8 +12,9 @@ import {
   IconPill,
 } from '@tabler/icons-react';
 import { Settings2, Info } from 'lucide-react';
+import { useLinkStatus } from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { PageTransition } from '@/components/page-transition';
+import { Spinner } from '@/components/spinner';
 import { logoutAction } from '@/app/login/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -24,6 +25,13 @@ const NAV = [
   { href: '/logs', label: 'Logs', icon: IconListDetails },
   { href: '/crons', label: 'Crons', icon: IconClockPlay },
 ] as const;
+
+/** The route-level loading files strand this app's Suspense boundary, so the
+ *  spinner lives on the link that is actually pending. */
+function LinkPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <Spinner size={11} className="ml-1 text-primary-500" /> : null;
+}
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
@@ -87,6 +95,7 @@ export function AppShell({
                   >
                     <Icon size={15} stroke={1.75} className={active ? 'text-primary-500' : 'text-front-300'} />
                     {item.label}
+                    <LinkPending />
                   </Link>
                 );
               })}
@@ -179,13 +188,14 @@ export function AppShell({
                 >
                   <Icon size={14} stroke={1.75} />
                   {item.label}
+                  <LinkPending />
                 </Link>
               );
             })}
           </nav>
         </header>
 
-        <PageTransition>{children}</PageTransition>
+        <div className="flex flex-1 flex-col">{children}</div>
 
         <footer className="mx-auto mt-auto w-full max-w-[1280px] px-4 pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-3 text-[11px] text-front-300">

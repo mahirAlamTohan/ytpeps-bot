@@ -3,6 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { markAllRead, markRead } from '@/lib/notifications';
 import { runDueJobs, setJobEnabled } from '@/lib/cron';
+import { db } from '@/lib/db';
+import { orders } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+import { getClient } from '@/lib/ytpeps/client';
+import { logActivity } from '@/lib/activity';
 
 /** "Mark all read" on the dashboard events panel, /notifications and the bell. */
 export async function markAllReadAction(): Promise<void> {
@@ -41,4 +46,49 @@ export async function toggleJobAction(formData: FormData): Promise<void> {
   if (job !== 'sync' && job !== 'prune') return;
   setJobEnabled(job, enabled);
   revalidatePath('/crons');
+}
+
+/**
+ * Cancel an order at the store — the one irreversible action on the desk, so the
+ * guard lives here as well as in the button: pending and unpaid only.
+ */
+export async function cancelOrderAction(formData: FormData): Promise<void> {
+  const raw = formData.get('id');
+  const id = typeof raw === 'string' ? Number(raw) : Number.NaN;
+  if (!Number.isInteger(id)) return;
+
+  const row = db.select().from(orders).where(eq(orders.id, id)).get();
+  if (row?.status !== 'pending' || row.paymentStatus !== 'unpaid') return;
+
+  const api = getClient();
+  try {
+    const updated = await api.cancelOrder(id, 'Cancelled from the order desk', row.updatedAtApi ?? '');
+    db.update(orders)
+      .set({
+        status: updated.status,
+        cancelledAt: updated.cancelledAt ?? new Date().toISOString(),
+        updatedAtApi: updated.updatedAt,
+        allowedActions: JSON.stringify(updated.allowedActions ?? []),
+        syncedAt: new Date().toISOString(),
+      })
+      .where(eq(orders.id, id))
+      .run();
+    logActivity({
+      kind: 'order',
+      level: 'warning',
+      title: `Order ${row.orderNo} cancelled`,
+      detail: 'Cancelled from the desk. The store stopped it before payment.',
+      meta: { orderNo: row.orderNo },
+    });
+  } catch (err) {
+    logActivity({
+      kind: 'order_failed',
+      level: 'danger',
+      title: `Could not cancel ${row.orderNo}`,
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
+  revalidatePath('/orders');
+  revalidatePath('/');
+  revalidatePath('/logs');
 }

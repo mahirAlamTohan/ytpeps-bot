@@ -6,6 +6,8 @@ import { eq } from 'drizzle-orm';
 import { getClient, ApiError } from '@/lib/ytpeps/client';
 import { parseBulkOrder, resolveItems, suggestProducts } from '@/lib/parse-order.mjs';
 import { credentialsFor, markUsed } from '@/lib/profiles';
+import { recallOrder, rememberOrder, withOrderQueue } from '@/lib/order-queue';
+import { createHash } from 'node:crypto';
 import { logActivity } from '@/lib/activity';
 import type { BulkLine, BulkState } from './state';
 
@@ -14,7 +16,7 @@ import type { BulkLine, BulkState } from './state';
 
 export async function submitBulkOrder(prev: BulkState, formData: FormData): Promise<BulkState> {
   try {
-    return await runOrder(prev, formData);
+    return await withOrderQueue(() => runOrder(prev, formData));
   } catch (err) {
     // Anything that escapes the happy path (bad key, store down mid-flight,
     // a store payload we cannot parse) becomes a message next to the user's
@@ -125,8 +127,38 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
       lines,
     };
   }
+  // What identifies "this order": the login, the ship-to and the lines.
+  const fingerprint = createHash('sha256')
+    .update(
+      JSON.stringify({
+        profile: profile?.id ?? 0,
+        to: [parsed.address.name, parsed.address.street, parsed.address.city, parsed.address.postalCode],
+        lines: lines.map((l) => `${l.sku}:${l.qty}`).sort((a, b) => a.localeCompare(b)),
+      }),
+    )
+    .digest('hex')
+    .slice(0, 16);
+
   const api = getClient();
   api.useCredentials(creds.email, creds.password);
+
+  // A second submit of the same order (double click, retry, second tab) must not
+  // buy it twice. Window is 15 minutes; the reply names the order that exists.
+  if (process.env.ALLOW_ORDERS === 'true') {
+    const already = recallOrder(fingerprint);
+    if (already) {
+      return {
+        status: 'placed',
+        message: `This exact order is already placed as ${already} — nothing new was created.`,
+        warnings: parsed.warnings,
+        address: parsed.address,
+        lines,
+        orderNo: already,
+        profileLabel,
+      };
+    }
+  }
+
   let createdAddressId: number | null = null;
 
   try {
@@ -188,6 +220,7 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     }
 
     const order = await api.placeOrder(quote.quoteToken, 'Bulk order from the hub');
+    rememberOrder(fingerprint, order.orderNo);
     if (profile) markUsed(profile.id);
     logActivity({
       kind: 'order',
@@ -216,7 +249,13 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
   } catch (err) {
     if (createdAddressId) await api.deleteAddress(createdAddressId).catch(() => undefined);
     const message =
-      err instanceof ApiError ? `Store rejected it: ${err.status} ${err.body.slice(0, 160)}` : (err as Error).message;
+      err instanceof ApiError
+        ? err.status === 429
+          ? 'The store is rate-limiting requests (429). Nothing was placed — wait a minute and submit again.'
+          : err.status >= 500
+            ? `The store is not answering properly (${err.status}). Nothing was placed — try again shortly.`
+            : `Store rejected it: ${err.status} ${err.body.slice(0, 160)}`
+        : (err as Error).message;
     logActivity({
       kind: 'order_failed',
       level: 'danger',

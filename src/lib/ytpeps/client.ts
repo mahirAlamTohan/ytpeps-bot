@@ -10,6 +10,8 @@ import { getSetting } from '@/lib/settings';
 import { credentialsFor, defaultProfileId } from '@/lib/profiles';
 
 const TOKEN_KEY = 'ytpeps.token';
+/** No store call may hang forever: it would block the order queue behind it. */
+const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
  * The store occasionally answers 200 with an HTML error page (Cloudflare, a
@@ -188,6 +190,7 @@ export class YtpepsClient {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ email, password }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const text = await res.text();
     if (!res.ok) throw new ApiError(res.status, text, '/auth/login');
@@ -210,6 +213,7 @@ export class YtpepsClient {
       ...init,
       headers,
       cache: 'no-store',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (res.status === 401 && retry) {
       this.token = null;

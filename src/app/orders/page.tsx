@@ -5,6 +5,7 @@ import { IconTruck, IconPackage, IconClockHour4, IconBan, IconInbox } from '@tab
 import { db } from '@/lib/db';
 import { orders, orderItems, profiles } from '@/lib/db/schema';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { CancelOrder } from '@/components/cancel-order';
 
 const TONE: Record<
   string,
@@ -116,6 +117,9 @@ export default async function OrdersPage() {
                     <tr key={o.id} className="border-b border-base-300/70 align-top">
                       <td className="whitespace-nowrap px-4 py-2">
                         <span className="tabular text-front-100">{o.orderNo}</span>
+                        {o.status === 'pending' && o.paymentStatus === 'unpaid' ? (
+                          <CancelOrder id={o.id} orderNo={o.orderNo} />
+                        ) : null}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-front-300">
                         <span className="tabular">{(o.createdAtApi ?? '').slice(0, 10) || '—'}</span>
