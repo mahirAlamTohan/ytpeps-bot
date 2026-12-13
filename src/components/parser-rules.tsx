@@ -56,19 +56,19 @@ export function ParserRules() {
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[75] flex items-start justify-center overflow-y-auto px-4 py-[8vh]">
+        <div className="absolute z-20 mt-10 inset-0 flex items-start justify-center">
           <button
             type="button"
             tabIndex={-1}
             aria-label="Close the rule book"
             onClick={() => setOpen(false)}
-            className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-[2px]"
+            className="absolute inset-0 z-50 cursor-default"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Parser rule book"
-            className="relative w-full max-w-[640px] animate-[pop-in_140ms_ease-out] rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
+            className="w-full z-100 max-w-160 animate-[pop-in_140ms_ease-out] rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
           >
             <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
               <IconInfoCircle size={16} className="text-front-300" />

@@ -53,7 +53,7 @@ function firstEventTime(parcels, type) {
   return null;
 }
 
-/** Human status for both bots and the dashboard. */
+/** Human status for the dashboard and the alerts. */
 export function describeOrder(order) {
   const t = extractTracking(order);
   if (order.status === 'cancelled') return 'cancelled';

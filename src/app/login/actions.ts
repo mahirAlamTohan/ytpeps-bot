@@ -28,7 +28,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const jar = await cookies();
   const secure = process.env.NODE_ENV === 'production';
   jar.set(session.name, session.value, {
-    httpOnly: true,
+    httpOnly: true, // forgot that it only works with http and localhost, not on ip like the one I used for testing...
     sameSite: 'lax',
     path: '/',
     secure,

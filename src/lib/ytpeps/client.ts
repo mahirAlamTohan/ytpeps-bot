@@ -291,7 +291,7 @@ export class YtpepsClient {
   }
 
   /** optimistic lock: expectedUpdatedAt must match what we last read */
-  cancelOrder(id: number, reason = 'Cancelled by customer (bot)', expectedUpdatedAt: string) {
+  cancelOrder(id: number, reason = 'Cancelled from the order desk', expectedUpdatedAt: string) {
     return this.request<YtpepsOrder>(`/orders/${id}/cancel`, {
       method: 'POST',
       body: JSON.stringify({ reason, expectedUpdatedAt }),

@@ -1,302 +1,504 @@
-# PillJot
+# PillJot — order desk for ytpeps.com
 
-Order desk for ytpeps.com: a mirror of the store in SQLite, a paste-and-price
-order form, and saved store profiles. Website only — no bots, no Chromium, no
-queue.
+A single-operator desk for placing bulk orders on **ytpeps.com** on behalf of other
+people. Paste the address block and the order lines, check the priced ledger,
+submit. Everything else — the catalogue mirror, statuses, tracking numbers,
+alerts — is pulled from the store by one cron tick and stored in one SQLite file.
 
-Built for a $10 VPS: one Node process, one SQLite file, cron for the sync.
+Money never moves here. Payment and cancellation stay on the store.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Screen | Route | Screenshot |
+|---|---|---|
+| Dashboard | `/` | [dashboard.png](docs/screenshots/dashboard.png) |
+| Orders | `/orders` | [orders.png](docs/screenshots/orders.png) |
+| Make order | `/orders/new` | [make-order.png](docs/screenshots/make-order.png), [filled](docs/screenshots/make-order-filled.png) |
+| Activity log | `/logs` | [logs.png](docs/screenshots/logs.png) |
+| Notifications | `/notifications` | [notifications.png](docs/screenshots/notifications.png) |
+| Settings | `/settings` | [settings.png](docs/screenshots/settings.png) |
+| Login gate | `/login` | [login.png](docs/screenshots/login.png) |
+
+---
+
+## What it does
+
+- **Paste-to-order.** One textarea takes a pasted customer message: address block,
+  the word `Order`, then lines like `TSM10 x 2 KIT`. The parser is pure and shared
+  by the browser and the server action, so the preview and what actually executes
+  cannot disagree.
+- **Prices against the store, not against a guess.** The line totals come from the
+  mirrored catalogue; the authoritative subtotal, freight and total come from the
+  store's own quote endpoint before anything is placed.
+- **One store account, sealed at rest.** The store password is AES-256-GCM
+  encrypted with `CREDENTIALS_KEY` and never rendered back to the browser.
+- **Mirror + alerts.** A cron-driven sync copies products, orders, statuses,
+  tracking numbers and parcels into SQLite, and turns changes into notifications
+  on the dashboard and `/notifications`.
+- **Quote-only mode.** With `ALLOW_ORDERS` unset or not exactly `true`, the desk
+  prices the order, cleans up after itself and creates nothing.
+- **Auditable.** Every quote, place, failure, config save, account change and sync
+  run is append-only in `/logs`.
+
+What it does **not** do: take payments, issue refunds, edit orders at the store,
+manage shipping labels, or serve multiple users. One password, one operator, one
+store account.
+
+---
+
+## Feature reference
+
+| Route | What it does | Notes |
+|---|---|---|
+| `/` | KPI tiles (products, orders, tracking, unpaid), status pipeline, fulfilment figures, latest events strip, event list | All counts read the local mirror, never the store |
+| `/orders` | Last 500 mirrored orders: order no, placed date, profile, status, payment, recipient, line count + hover breakdown, total, tracking | Cancel button appears only for `pending` + `unpaid` |
+| `/orders/new` | The paste form: intake pane, live priced ledger, saved-address insert, product palette (`Ctrl`/`Ctrl+/`), example paste, clear, submit | Submit is disabled until the address parses and every SKU resolves |
+| `/logs` | Activity stream with kind filters and expandable detail + metadata | Server-rendered; no poller, no refresh button |
+| `/notifications` | Alerts written by the sync (tracking, status, cancellation, new order, sync failure) with read state and filters | Bell badge in the header links here |
+| `/settings` | Store URL + API path, freight rules, example paste, job switches, intervals, recent sync runs, crontab line, store account, address book | Everything except boot switches is stored in SQLite |
+| `/login` | Password gate | Only shown when `APP_PASSWORD` is set |
+| `POST /api/cron` | Runs whatever job is due (or `?force=sync` / `force=prune` / `force=all`) | Requires `x-sync-secret`; fails closed if `SYNC_SECRET` is unset |
+| `GET /api/health` | Counts, last sync, whether ordering/gate/credentials are configured | Exempt from the session gate by design |
+
+---
+
+## How an order is placed
 
 ```
-next.js (app router)  ─┬─ /login            the gate (one password → signed cookie)
-                       ├─ /                 dashboard — live stats + event feed
-                       ├─ /orders           order book: lines, recipient, tracking
-                       ├─ /orders/new       paste an address + order list → price → order
-                       ├─ /logs             activity stream (orders, edits, sync)
-                       ├─ /notifications    alerts: tracking, status, cancellations
-                       ├─ /settings         config + schedules + account + addresses
-                       ├─ /api/cron         system tick (runs whatever is due)
-                       └─ /api/health       json status (public, no counts of secret things)
-SQLite (WAL)  ←  drizzle orm  ←  src/lib/db/schema.ts
+paste ──► parseBulkOrder()            src/lib/parse-order.mjs   (pure, no IO)
+        ├─ split at the last "Order" line
+        ├─ address: key : value, ~60 aliases per field
+        └─ lines:   "<sku|name> <qty> [kit]", commas and "2 x SKU" also parse
+              │
+              ▼
+        resolveItems() against products where available = 1
+        ├─ unknown SKU  →  error, with "did you mean" from Levenshtein
+        └─ delisted SKU →  "no longer sold by the store"
+              │
+              ▼
+        withOrderQueue()                src/lib/order-queue.ts
+        └─ SQLite lease (120 s stale, 20 s heartbeat) — one placement at a time
+              │
+              ▼
+        YtpepsClient                    src/lib/ytpeps/client.ts
+        ├─ login (token cached in kv, refreshed on 401)
+        ├─ reuse an identical store address, else create one
+        ├─ clear the cart, add every line (6 at a time)
+        ├─ POST /order-quotes  → authoritative prices + single-use token
+        └─ POST /orders        → the order exists
+              │
+              ▼
+        rememberOrder(fingerprint)     15-minute idempotency window on
+                                       sha256(profile + ship-to + lines)
 ```
 
-One store account, ever — the desk logs in as you. The password is AES-256-GCM
-sealed with `CREDENTIALS_KEY` before insert and only decrypted inside the server
-action that logs in. It cannot be edited: disconnecting is a soft delete that
-keeps the row (so past orders keep their author) and wipes the sealed password,
-after which a fresh account can be connected.
+Failure handling is deliberately loud and clean: any error after the store was
+touched deletes the address it just created, empties the cart, logs
+`order_failed`, and shows the mapped store message next to the paste instead of a
+crash page.
 
-## Bulk order page
+The submit button is guarded on the client by `sessionAlive()` (a non-secret
+`pj_auth` cookie): if the 30-day session has gone, the draft is parked in
+`sessionStorage`, and you are sent to `/login` to come back to it.
 
-`/orders/new` takes a paste in the shape customers actually send:
+---
+
+## How the mirror stays current
+
+One system crontab line ticks every minute:
 
 ```
-Name : Gus Tarrant
-Address :4322 McGinn Drive
-City:Little River
-State:SC 2
-Postal code:9566
-country: USA
-phone no: +1 7604094153
-
-Order
-
-  TSM10  x 2 KIT
-  RT30  x 5 KIT
+* * * * * /opt/pilljot/scripts/cron.sh >> /var/log/pilljot-cron.log 2>&1
 ```
 
-Rules the parser enforces (`src/lib/parse-order.mjs`):
+`scripts/cron.sh` sources the app's `.env`, posts `x-sync-secret` to
+`http://127.0.0.1:${PORT:-3000}/api/cron`, and logs the status code. The app
+decides which job is due:
 
-1. Text is normalised first — zero-width chars stripped, tabs and runs of spaces
-   collapsed, CRLF unified.
-2. The split point is the **last standalone `Order` line** (case-insensitive, optional
-   colon). Everything above is the address, everything below is the item list.
-   `Order: RT30 x 5, ...` on one line also works.
-3. Address lines are `key : value`; keys are matched loosely (`postal code`, `zip`,
-   `pin code`, `phone no`, `tel`, `state`, `province` …). Unknown keys are reported,
-   not silently dropped.
-4. Items are `<sku or name> <qty>`, one per line or comma-separated. The quantity
-   is the **last number** on the line, the identifier is everything before it:
-   `TSM10 x 2 KIT`, `TSM10 2`, `tc10 - 9`, `MT2 --- 5`, `BPC-157 10`,
-   `Retatrutide 30mg x 2`, `2 x TSM10`. Lines without a quantity, without a
-   letter in the identifier, a zero/negative quantity or a quantity over 9999 are
-   rejected rather than guessed.
-5. Identifiers resolve against the local catalogue: exact SKU first, then exact
-   product name, then a **unique** partial name. Ambiguous input (`BPC-157` when
-   three BPC products exist) is refused, never silently picked. Lines that
-   resolve to the same product merge (`RT30 5` + `Retatrutide 30mg x 2` = 7).
-6. Duplicate SKUs merge into one cart line; quantities are absolute.
+| Job | Default interval | What it does |
+|---|---|---|
+| `sync` | `cron.syncMinutes` (60) | `GET /products`, then every page of `GET /orders`; fetches `GET /orders/{id}` only for orders that are new or whose status moved; writes orders, lines, parcels, parcel events; emits notifications |
+| `prune` | `cron.pruneMinutes` (1440) | Deletes activity older than `cron.retentionDays` and read notifications older than it |
 
-Press **Ctrl+/** (or ⌘/ on macOS) in the paste area, or the **Add item** button,
-to open the catalogue palette: type a SKU or a name, ↑/↓ to move, Enter inserts
-`SKU x 1` at the caret.
+Both are switchable from Settings. `POST /api/cron?force=sync` bypasses the
+interval, which is what the **run now** buttons use.
 
-The **(i)** beside *Intake* opens the parser rule book — every accepted address
-label, every line shape, and how matching works. Mistakes are phrased as fixes,
-not field names: *"You're missing a phone number — add a line like `phone no: +1
-7604094153`"*, and an unknown product gets *"no match — did you mean RT30?"*.
+Two details that matter when reading the code:
 
-The preview is client-side and instant; the server action re-parses the same text
-before touching the store, so what you see is what gets ordered. Quote and order go
-through the same endpoints the website uses (`/order-quotes` → `/orders`).
+- **Product delisting is soft.** A product the store stops listing is marked
+  `available = 0` and kept, so history still resolves names and the form can say
+  "no longer sold" instead of "unknown SKU".
+- **Tracking only exists after shipping.** The list endpoint carries no parcels, so
+  tracking columns are only overwritten when the detail endpoint was actually
+  fetched for that order.
 
-## Order safety
+---
 
-Three things stand between a paste and a real order:
+## Data model (SQLite, WAL)
 
-- **One at a time.** `src/lib/order-queue.ts` takes a SQLite lease (30 s wait,
-  2 min stale takeover, refreshed while a long placement runs) so two tabs,
-  two devices or two processes cannot interleave on the store's per-account
-  cart. A second submit waits, then either runs or says
-  *"another order is being placed right now"*.
-- **Once per order.** A 15-minute fingerprint of (login, ship-to, lines) means a
-  double click, a retry after a timeout or a second tab returns the order that
-  already exists instead of buying it again.
-- **Cancel from the desk.** Rows that are `pending` + `unpaid` get a **cancel**
-  control; the action re-checks both fields before calling the store, then
-  mirrors the new status immediately.
+| Table | Holds |
+|---|---|
+| `products` | Catalogue mirror, `available` = 0 once delisted, `tiers` JSON of quantity prices |
+| `orders` | Mirror of store orders + tracking/carrier/timestamps + `allowed_actions` |
+| `order_items` | Lines per order (rewritten on each sync for that order) |
+| `parcels`, `parcel_events` | Parcel rows and status events from the detail endpoint |
+| `profiles` | The one store account; `password_enc` is AES-256-GCM, `deleted_at` = soft delete |
+| `addresses` | Operator's own address book, used to fill the paste |
+| `notifications` | Alerts shown on the dashboard and `/notifications` |
+| `activity` | Append-only log rendered on `/logs` |
+| `sync_runs` | One row per sync attempt (ok/failed + detail) |
+| `settings` | Operator-editable configuration (whitelist in `src/lib/settings-schema.ts`) |
+| `kv` | Token cache, order lease, idempotency fingerprints, cron last-run stamps |
 
-The catalogue mirror carries `available`: anything the store stops listing is
-flagged on the next sync, drops out of the picker and gets its own line in the
-ledger (*"NMA — no longer sold — take it out of the paste"*) instead of a vague
-"no match".
+`data/app.db` starts around 150 KB. WAL, `busy_timeout=5000` and
+`foreign_keys=ON` are set once in `src/lib/db/index.ts`.
 
-Store edge cases get sentences rather than status dumps: `429` → *"the store is
-rate-limiting requests, nothing was placed — wait a minute"*, `5xx` →
-*"the store is not answering properly, nothing was placed"*, `INVALID_ADDRESS` →
-*"the store rejected the address: postal code or phone format is invalid"*, `409
-INSUFFICIENT_STOCK` → the store's own message, and every store call has a 20 s
-timeout so a silent stall cannot wedge the queue.
+**Schema creation is manual.** The app adds two columns idempotently on boot but
+does not create tables; a brand-new empty database fails at import with
+`no such table: products`. Run `bun run db:push` before the first start.
 
-## Package manager
+---
 
-Bun only: `bun install`, `bun run <script>`, `bunx <bin>`. There is no
-`package-lock.json` — `bun.lock` is the lockfile.
+## Configuration
 
-## Access
+### Stored in the database, edited at `/settings`
 
-One operator, one password. `APP_PASSWORD` is the whole gate: signing in sets an
-HttpOnly cookie holding a timestamp signed with `AUTH_SECRET` (or the password
-itself when that is unset), valid for 30 days, and `src/proxy.ts` sends every
-other page and route handler to `/login` without it.
+| Key | Default | Effect |
+|---|---|---|
+| `ytpeps.baseUrl` | `https://ytpeps.com` | Scheme + host for every store call |
+| `ytpeps.apiBase` | `/api/v1/customer` | Prefix for the customer API |
+| `order.freightFee` | `85` | Freight charged below the threshold (display only — the store prices the order) |
+| `order.freeShippingAt` | `600.01` | Subtotal at or above which freight shows as free |
+| `order.exampleText` | the sample paste | Loaded by **Example** and shown as the placeholder |
+| `cron.syncMinutes` | `60` | Sync interval |
+| `cron.pruneMinutes` | `1440` | Prune interval |
+| `cron.retentionDays` | `30` | Retention window for activity and read notifications |
+| `cron.syncEnabled` / `cron.pruneEnabled` | `1` | `0` switches the job off for the automatic tick |
 
-- **`APP_PASSWORD` unset in development** → the desk is open, so `bun dev` stays
-  frictionless.
-- **`APP_PASSWORD` unset in production** → every page answers `503`, because a
-  desk full of customer addresses and a live store session must not be readable
-  by whoever finds the URL.
-- `/api/cron` does not use the cookie — it has its own shared secret, and it
-  fails closed when `SYNC_SECRET` is missing. `/api/health` stays public for
-  uptime probes and leaks nothing but counts.
-- Rotating `APP_PASSWORD` or `AUTH_SECRET` signs every session out.
+Anything not in `DEFAULTS` is ignored on save; numeric fields are validated
+(`order.freightFee`, `order.freeShippingAt`) and values are capped at 20 000 chars.
 
-## Quick start
+### Environment — boot switches only
+
+| Variable | Required | What happens without it |
+|---|---|---|
+| `DATABASE_URL` | no | Defaults to `./data/app.db`. A non-absolute path resolves to `./data/<basename>` |
+| `APP_PASSWORD` | **yes in production** | Dev is open; production answers **503** until it is set |
+| `AUTH_SECRET` | recommended | Falls back to `APP_PASSWORD` for signing the session cookie. Changing either signs everyone out |
+| `CREDENTIALS_KEY` | **yes in production** | Encrypting/decrypting the store password throws; the order page warns before you try |
+| `ALLOW_ORDERS` | no | Anything other than the exact string `true` means quote-only |
+| `SYNC_SECRET` | **yes if you install cron** | `/api/cron` returns 401 for every request (fail-closed) |
+| `PORT` | no | `3000` for `next start` and for `cron.sh` |
+| `YTPEPS_EMAIL` / `YTPEPS_PASSWORD` | legacy | Undocumented fallback login used when no account is connected in Settings |
+
+`.env.example` lists the set. Secrets belong in `.env` (git-ignored), never in
+`next.config.mjs`.
+
+---
+
+## Local development
 
 ```bash
-cp .env.example .env      # set CREDENTIALS_KEY, leave DEMO_MODE=true to start
-bun install
-bun run db:push           # create the sqlite tables
-bun run seed              # optional: 144 products + 2 sample orders from real captures
-bun run dev               # http://localhost:3000
+bun install                 # dependencies (bun 1.4.2, Node >= 20)
+bun run db:push             # create/refresh tables in data/app.db
+bun dev                     # http://localhost:3000
 ```
 
-## Production (the $10 VPS)
+Checks:
 
 ```bash
-# 1. code + env
-git clone … /opt/pilljot && cd /opt/pilljot
-cp .env.example .env       # set APP_PASSWORD, SYNC_SECRET, CREDENTIALS_KEY,
-                           # DEMO_MODE=false, ALLOW_ORDERS=false (flip later)
+bun run lint                # eslint (jsx-a11y, no-deprecated)
+bunx tsc -p tsconfig.json --noEmit
+bun run test                # parser + tracking suites (31 assertions)
+bun run audit:dead          # knip: unused files/exports
+bun run audit:rules         # ast-grep rules in tools/astgrep
+bun run build               # production build + static copy into .next/standalone
+```
 
-# 2. install and build
+Notes for Windows: run the dev server on `localhost:<port>` — Next 16 blocks its
+dev client on other origins (including `127.0.0.1` and a dev tunnel) unless the
+host is listed in `allowedDevOrigins`. See Troubleshooting.
+
+---
+
+## Deploying on a VPS (Debian/Ubuntu, systemd + Caddy)
+
+Target: one small box, `/opt/pilljot`, a reverse proxy terminating TLS, one cron
+line. The build is Next's `standalone` output (`next.config.mjs`), so the runtime
+needs only `server.js`, `.next/static` and `node_modules` copied by the build.
+
+### 1. Install the runtime
+
+```bash
+apt-get update && apt-get install -y curl git unzip
+curl -fsSL https://bun.sh/install | bash          # or install Node 22 and use npm
+```
+
+### 2. Put the code on the box
+
+```bash
+useradd --system --create-home --home-dir /opt/pilljot pilljot
+git clone <your repo> /opt/pilljot
+cd /opt/pilljot
+```
+
+### 3. Write the environment file
+
+```bash
+cat > /opt/pilljot/.env <<'EOF'
+DATABASE_URL=./data/app.db
+APP_PASSWORD=<a long desk password>
+AUTH_SECRET=<openssl rand -hex 32>
+CREDENTIALS_KEY=<openssl rand -hex 32>
+SYNC_SECRET=<openssl rand -hex 32>
+ALLOW_ORDERS=false
+PORT=3000
+EOF
+chmod 600 /opt/pilljot/.env
+```
+
+`ALLOW_ORDERS=false` first: you want a quote to succeed before a real order is
+created. Change it to exactly `true` when you are ready.
+
+### 4. Install, migrate, build
+
+```bash
+cd /opt/pilljot
 bun install --frozen-lockfile
-bun run db:push
-bun run build
-
-# 3. run it
-APP_PASSWORD=… SYNC_SECRET=… CREDENTIALS_KEY=… bun run start   # next start -p 3000
+bun run db:push                  # creates the tables — required on a fresh box
+bun run build                    # .next/standalone/server.js + copied static
+mkdir -p data
+chown -R pilljot:pilljot /opt/pilljot
 ```
 
-`systemd` unit (`/etc/systemd/system/pilljot.service`):
+`bun run build` runs `next build` and then copies `.next/static` into
+`.next/standalone/.next/static` with `node`'s `fs.cpSync`, so it works on both
+Linux and Windows. If you serve static files from the proxy instead, drop that
+step.
+
+Two things about the output directory:
+
+- `data/` is excluded from tracing (`outputFileTracingExcludes`), so the build
+  never carries a database. The runtime creates `data/` on first boot.
+- Next writes a **copy of `.env`** into `.next/standalone/`. Keep the real
+  secrets in the systemd `EnvironmentFile` and, if you ever copy this folder to
+  another machine, use `rsync -a --exclude .env ...`.
+
+### 5. Run it under systemd
 
 ```ini
+# /etc/systemd/system/pilljot.service
 [Unit]
 Description=PillJot order desk
-After=network-online.target
+After=network.target
 
 [Service]
+Type=simple
+User=pilljot
 WorkingDirectory=/opt/pilljot
 EnvironmentFile=/opt/pilljot/.env
-ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3000
+ExecStart=/usr/bin/node /opt/pilljot/.next/standalone/server.js
 Restart=always
 RestartSec=3
-# SQLite writes into ./data — keep the process able to create it
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
 ReadWritePaths=/opt/pilljot/data
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-The scheduler ticks through `scripts/cron.sh` (system crontab, every minute):
-
-```
-* * * * * /opt/pilljot/scripts/cron.sh >> /var/log/pilljot-cron.log 2>&1
-```
-
-Nightly online backup (uses SQLite's backup API, safe while the server runs):
-
-```
-15 3 * * * cd /opt/pilljot && BACKUP_DIR=/var/backups/pilljot /usr/bin/node scripts/backup.mjs --keep 7
+```bash
+systemctl daemon-reload
+systemctl enable --now pilljot
+systemctl status pilljot
+curl -s localhost:3000/api/health
 ```
 
-Health check: `curl -fsS localhost:3000/api/health` → `{"ok":true,…}`. Put the
-process behind Caddy/nginx for TLS; the app itself speaks plain HTTP.
+`ProtectSystem=strict` plus `ReadWritePaths=/opt/pilljot/data` keeps the SQLite
+file writable and everything else read-only. Use the same `node` path the box
+actually has (`command -v node`).
 
-`next build` also emits a standalone server (`node .next/standalone/server.js`)
-if you prefer copying artifacts instead of running from the repo.
+### 6. Put TLS in front
 
-## Environment (boot switches only)
-
-| var | what it does |
-|---|---|
-| `DATABASE_URL` | SQLite file path, default `./data/app.db` |
-| `DEMO_MODE` | `true` = never call the store; quotes are local |
-| `ALLOW_ORDERS` | `true` lets a live order actually be created |
-| `SYNC_SECRET` | shared secret for `POST /api/cron` (the only external trigger) |
-| `CREDENTIALS_KEY` | key material for AES-256-GCM sealing of store passwords |
-| `APP_PASSWORD` | the desk's own password; unset in production = 503, unset in dev = open |
-| `AUTH_SECRET` | optional extra key for the session cookie (falls back to `APP_PASSWORD`) |
-
-Everything else is **stored in SQLite and edited at /settings** — no redeploy:
-
-| setting | where |
-|---|---|
-| Store URL, API path | Settings → Store connection |
-| Freight fee, free-freight threshold, example paste | Settings → Order desk |
-| Sync / prune intervals, retention, job switches | Settings → Schedules |
-| Store account, address book | Settings → Store account / Addresses |
-
-## Activity log
-
-`/logs` is an append-only stream in the same SQLite file: every quote, placed
-order, failure, config save, account and address edit, sync run and prune. The
-page is server-rendered and re-read on navigation — no poller, no timer.
-
-## Notifications
-
-The dashboard's **Events** panel and the header bell are fed by a `notifications`
-table written by the sync job:
-
-- a tracking number appears (`kind: tracking`)
-- an order changes status, including `cancelled` by the store (`kind: rejected`,
-  danger tone)
-- a new order shows up (`kind: order`)
-- a sync fails (`kind: sync`)
-
-The bell opens **/notifications** (with per-row and bulk mark-read) and carries the
-unread count. On the dashboard only, the newest event also appears as a single
-line above the title — closing it marks it read and stays closed until something
-newer lands. A first import of an existing account is collapsed into one summary
-("19 orders mirrored") instead of one alert per historical order. Nothing else
-pushes alerts — no email, no bot, by design.
-
-## Schedules
-
-Settings → Schedules lists the jobs, each with an **on/off switch**, a **run now** button, the
-interval, when it last ran and when it is due. The system cron ticks **every
-minute** and the app decides what is due, so changing an interval needs no
-crontab edit:
+Caddy (simplest):
 
 ```
-* * * * * /opt/pilljot/scripts/cron.sh >> /var/log/pilljot-cron.log 2>&1
+desk.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
 ```
 
-Jobs:
+nginx:
 
-- **Store sync** (`cron.syncMinutes`, default 10; set to **60** here) — products,
-  orders, statuses, tracking. Also the source of every alert.
-- **Prune history** (`cron.pruneMinutes`, **1440** = once a day) — deletes
-  activity and read notifications older than `cron.retentionDays` (default 30).
+```nginx
+server {
+    server_name desk.example.com;
+    client_max_body_size 2m;
 
-A job switched **off** is skipped by the tick (`{"skipped":true,"message":"switched
-off"}`) but **run now** still executes it, which is how you test a job without
-arming it. `scripts/cron.sh` reads the app's own `.env`, so no secret ever lives in
-crontab.
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
 
-## Code quality
+Point DNS at the box first: the login cookie is `Secure` in production, so the
+desk **must** be reached over HTTPS or the login will not stick.
 
-Four cheap machines do the reading, so a human review starts from facts:
+### 7. Install the cron tick
 
 ```bash
-bun run check         # everything below, in order — the gate before a commit — run it with bun
-bun run lint          # eslint 9 flat: strictTypeChecked + jsx-a11y
-bun run lint:fix
-bunx tsc --noEmit      # types, including the .mjs parser via its .d.mts
-bun run test          # parser + tracking assertions
-bun run audit:dead    # knip: unused files, exports, dependencies
-bun run audit:rules   # ast-grep: structural rules in tools/astgrep
-bun run probe         # adversarial HTTP suite (needs a running server)
-bun run scenarios     # DB/state scenarios against a copy of the database
-bun run format        # prettier
+chmod +x /opt/pilljot/scripts/cron.sh
+crontab -u pilljot -e
 ```
 
-`tools/astgrep` holds the rules that lint cannot express — array index as a
-React key, `JSON.parse` outside a try, clock reads during render (hydration
-mismatch), `.sort()` without a comparator, empty catch blocks, hardcoded hex
-colours. Add a rule there whenever a bug class repeats.
+```cron
+* * * * * /opt/pilljot/scripts/cron.sh >> /var/log/pilljot-cron.log 2>&1
+```
 
-## Theme
+```bash
+touch /var/log/pilljot-cron.log && chown pilljot /var/log/pilljot-cron.log
+tail -f /var/log/pilljot-cron.log      # "[timestamp] cron 200 {...}"
+```
 
-shadcn/ui components over a three-tier token system: `base-100` page, `base-200`
-card, `base-300` inner surface; `front-100/200/300` text tiers; `primary-100..900`
-blue; `info/success/warning/danger` + `*-bg` pairs.
+Without cron the desk still works; you simply stop receiving status and tracking
+alerts, and `/settings` shows the jobs as due.
 
-Light only — one palette, no toggle, no `localStorage` theme key, no flash. To rebrand,change the nine `--primary-*` values in `globals.css` —
-nothing else.
+### 8. Nightly backups
 
-## Docs
+```bash
+cat > /etc/cron.d/pilljot-backup <<'EOF'
+15 3 * * * pilljot cd /opt/pilljot && BACKUP_DIR=/var/backups/pilljot /usr/bin/node scripts/backup.mjs --keep 7 >> /var/log/pilljot-backup.log 2>&1
+EOF
+```
 
-- `docs/ytpeps-api.md` — the reverse-engineered store API (auth, endpoints, gotchas)
-- `docs/architecture.md` — why this shape, sizing, cron, SQLite limits
-- `docs/hardening.md` — threat model, the full abuse matrix, colour contract
-- `docs/captures/` — the raw responses this was built from
-- `data/products.json` — 144-product catalogue snapshot
+`scripts/backup.mjs` uses SQLite's online backup API, so it is safe while the app
+is running; it prunes to the last 7 dumps and runs `integrity_check` on the copy.
+Restore is: stop the service, move the dump over `data/app.db`, remove
+`app.db-wal` / `app.db-shm`, start the service.
+
+### 9. Upgrade
+
+```bash
+cd /opt/pilljot
+git pull
+bun install --frozen-lockfile
+bun run db:push            # idempotent; adds new columns/tables
+bun run build
+systemctl restart pilljot
+curl -s localhost:3000/api/health
+```
+
+---
+
+## First-run checklist
+
+1. `bun run db:push` on a fresh database.
+2. Open `/settings`, **Store account → connect**: store email + password, then save.
+3. Run **Store sync → run now** in Settings → Schedules. Watch for `6 products…`
+   or an error in *Recent sync runs*.
+4. Confirm `/orders/new` shows `N SKU loaded` and a paste prices correctly with
+   **Quote only**.
+5. Only then set `ALLOW_ORDERS=true` and restart; the footer flips from
+   `quotes only` to `live orders`.
+6. Install the crontab line so status and tracking alerts keep arriving.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `503 This desk has no password configured` | Production with no `APP_PASSWORD` | Set `APP_PASSWORD`, restart |
+| Login succeeds but you land back on `/login` | Cookie is `Secure`; you are on plain HTTP | Serve the desk over HTTPS (proxy), or use `next dev` locally |
+| Pages render but nothing is clickable in dev | Next 16 blocked the dev client on a non-localhost origin (`Blocked cross-origin request … /_next/hmr` in the dev log) | Add the host: `allowedDevOrigins: ['127.0.0.1', 'your-dev-tunnel.example.dev']` in `next.config.mjs`, restart |
+| Submit bounces to `/login?next=/orders/new` on an open dev desk | `sessionAlive()` needs the `pj_auth` cookie, and an open desk never sets one | Set `APP_PASSWORD` in dev too, or log in through the gate |
+| `no such table: products` on boot | Fresh database, schema never created | `bun run db:push` |
+| `CREDENTIALS_KEY is required in production` | Env missing after deploy | Set it, restart, reconnect the store account (a password sealed with another key cannot be opened) |
+| `/api/cron` returns 401 | `SYNC_SECRET` unset or the header does not match | Set it in `.env`; `cron.sh` reads the same file |
+| Order page says **Quote only** although `ALLOW_ORDERS` is set | The value must be exactly `true` — `TRUE`, `1`, `yes` do not count | Use `ALLOW_ORDERS=true` |
+| `/orders/new` shows `0 SKU loaded` | No sync has succeeded (no account, or login rejected) | Connect the account, run sync, read *Recent sync runs* |
+| `Average order` looks wrong | It is paid value ÷ all orders, cancelled included | Read it as a rough figure; see Known issues |
+
+---
+
+## Known issues
+
+Verified against the current tree, not guesses:
+
+- **`sessionAlive()` blocks submission on a password-less desk.** With no
+  `APP_PASSWORD`, no `pj_auth` cookie exists, so every submit is redirected to
+  `/login` — where the page itself says the desk is open. Dead end.
+- **Out-of-stock lines are orderable.** The ledger marks them `out of stock` but
+  still counts them in the subtotal and still enables submit; the store rejects or
+  partially fulfils.
+- **The `profile` column on `/orders` is always empty.** `orders.profile_id` and
+  `orders.profile_label` are read but never written by the sync or the place path.
+- **Parcels and parcel events are written but never shown.** `parcels` /
+  `parcel_events` have no reader; `parcel_events` also stores only the first event
+  set per parcel (the existence check is per parcel, not per event).
+- **`products.tiers` and `addresses.store_id` / `synced_at` are dead columns.**
+  Written or declared, never read.
+- **Dashboard "Average order" divides paid value by all orders**, including
+  cancelled ones.
+- **`/api/health` is unauthenticated** and reports counts, whether the gate is on,
+  whether ordering is enabled, and whether `CREDENTIALS_KEY` is set.
+- **No rate limit on `/login`** beyond a 500 ms delay per attempt.
+- **Recent sync runs print the raw JSON detail** (`{"products":6,…}`) in Settings.
+- **No "test connection"** for the store URL, API path or account: a typo is only
+  discovered when a quote fails.
+- **`bun run seed` is broken** — it reads `data/products.json`, which does not
+  exist. Ordering never needs it; the sync seeds the catalogue.
+- **The standalone build writes a copy of `.env` into the output folder.** Check
+  before you copy `.next/standalone` anywhere.
+- **Cancel failures are silent in the UI** — they only reach `/logs`.
+
+---
+
+## Project layout
+
+```
+src/
+  app/
+    page.tsx                 dashboard
+    orders/page.tsx          orders table + cancel
+    orders/new/page.tsx      paste form host
+    logs/, notifications/    activity + alerts
+    settings/                page, actions, form state
+    actions.ts               cancel, mark-read, run/toggle jobs
+    bulk/actions.ts          the order pipeline (server action)
+    api/cron/route.ts        the tick endpoint (x-sync-secret)
+    api/health/route.ts      probe
+    login/                   gate page + action
+  components/               app shell, bulk form, ledger, panels, tables
+  lib/
+    parse-order.mjs          pure paste parser (shared client/server)
+    sync.ts                  products, orders, parcels, notifications
+    cron.ts                  due-job scheduler, prune
+    order-queue.ts           placement lease + idempotency
+    ytpeps/client.ts         store API client
+    settings*.ts             DB-backed config + whitelist
+    db/                      drizzle schema + sqlite bootstrap
+  proxy.ts                   session gate for every route
+scripts/                     cron.sh, backup.mjs, test suites
+docs/                        architecture, reverse-engineered API notes, screenshots
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `bun dev` / `bun run build` / `bun start` | Next dev / standalone build / `next start` |
+| `bun run db:push` · `db:generate` · `db:studio` | drizzle-kit schema push, migration SQL, studio |
+| `bun test` | Parser + tracking suites |
+| `bun run lint` · `format` · `format:check` | ESLint, Prettier |
+| `bun run audit:dead` · `audit:rules` | knip, ast-grep rules |
+| `bun run backup` | Online SQLite backup into `data/backups` |
+
+See [docs/architecture.md](docs/architecture.md) for the sizing and design
+rationale and [docs/ytpeps-api.md](docs/ytpeps-api.md) for the reverse-engineered
+store API.

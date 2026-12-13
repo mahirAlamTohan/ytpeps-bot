@@ -10,7 +10,7 @@ export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, emptyLogin);
 
   return (
-    <form action={action} className="w-full max-w-[340px]">
+    <form action={action} className="w-full max-w-85">
       <input type="hidden" name="next" value={next} />
       <label className="micro mb-1 block text-front-200" htmlFor="password">
         password
@@ -37,7 +37,7 @@ export function LoginForm({ next }: { next: string }) {
         {pending ? <Spinner /> : <IconArrowRight size={13} />}
       </button>
 
-      <p className={`mt-2 min-h-[16px] text-[11px] ${state.message ? 'text-danger' : 'text-front-200'}`}>
+      <p className={`mt-2 min-h-4 text-[11px] ${state.message ? 'text-danger' : 'text-front-200'}`}>
         {state.message || 'One password for the whole desk.'}
       </p>
     </form>

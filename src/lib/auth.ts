@@ -74,6 +74,7 @@ export async function verifySession(token: string | undefined | null): Promise<b
 /** Constant-time-ish password check — both sides are HMAC'd before comparing. */
 export async function passwordMatches(input: string): Promise<boolean> {
   const expected = process.env.APP_PASSWORD;
+
   if (!expected) return false;
   return equal(await sign(input), await sign(expected));
 }

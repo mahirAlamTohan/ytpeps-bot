@@ -15,22 +15,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-<!-- BEGIN:project-notes -->
-
-## Project notes (human-authored, safe to edit)
-
-- **Never import `src/lib/settings.ts` (or anything under `src/lib/db`) from a
-  client component.** It pulls `better-sqlite3` → `fs` → into the browser bundle,
-  which Turbopack reports as `Can't resolve 'fs'` / `Couldn't resolve 'null'` and
-  which silently kills hydration. Shared, database-free config lives in
-  `src/lib/settings-schema.ts`; import that instead.
-- **`allowedDevOrigins`** in `next.config.mjs` must list `127.0.0.1`, `localhost`
-  and the LAN IP, otherwise dev blocks `/_next/hmr` as cross-origin and every
-  client component appears dead (clicks do nothing, no console error).
-- Server actions must be `async` even when they don't await — `require-await` is
-  off for that reason.
-- Activity logging goes through `logActivity()` in `src/lib/activity.ts`; it is
-  best-effort and must never throw into an action.
-
-<!-- END:project-notes -->

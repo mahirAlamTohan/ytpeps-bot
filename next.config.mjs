@@ -4,6 +4,12 @@ const nextConfig = {
   serverExternalPackages: ['better-sqlite3'],
   // Single self-contained server for the VPS.
   output: 'standalone',
+  // The SQLite file is runtime state, not a build input: without this, Next
+  // traces data/app.db into .next/standalone and a deploy can ship the
+  // developer's database over the live one.
+  outputFileTracingExcludes: {
+    '/*': ['./data/**'],
+  },
   poweredByHeader: false,
   // Baseline hardening for a desk that only ever talks to itself.
   async headers() {

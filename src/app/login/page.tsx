@@ -11,8 +11,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const configured = authConfigured();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[1280px] flex-col items-center justify-center px-4">
-      <div className="w-full max-w-[340px]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col items-center justify-center px-4">
+      <div className="w-full max-w-85">
         <div className="mb-6 flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-md border border-base-300 bg-base-200">
             <IconBox size={16} className="text-primary-500" />
@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {configured ? (
           <LoginForm next={next ?? '/'} />
         ) : (
-          <div className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2.5 text-[11px] text-front-200">
+          <div className="rounded-md border border-warning/40 bg-warning/6 px-3 py-2.5 text-[11px] text-front-200">
             No <code className="text-warning">APP_PASSWORD</code> is set. In development the desk is open; in production
             it answers 503 until you set one.
           </div>

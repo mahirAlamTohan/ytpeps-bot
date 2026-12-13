@@ -49,5 +49,3 @@ export function listActivity(limit = 200, kind?: string): ActivityRow[] {
     : q.orderBy(desc(activity.id)).limit(limit).all();
   return rows;
 }
-
-/** Newer-than-id rows, oldest first — what the poller appends to the bottom. */

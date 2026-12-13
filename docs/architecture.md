@@ -36,11 +36,12 @@ minute; the app decides which job is due from the intervals stored in SQLite
 `scripts/cron.sh` sources the app's `.env` itself and posts to `/api/cron`, which
 returns 200 whether a job ran or nothing was due, and 502 if a job failed — so the
 log line always tells you what happened. The sync is what turns a store-side
-change into a notification; a failed sync does not advance its timer, so the next
-tick retries instead of waiting a full interval.
+change into a notification.
 
-Ten minutes for the sync is right: statuses move on the order of hours, and the
-order-detail endpoint is the expensive one.
+The default interval is 60 minutes (`cron.syncMinutes`, editable in Settings):
+statuses move on the order of hours, and the order-detail endpoint is the
+expensive one. A run stamps its slot before it starts, so a failure waits out the
+interval rather than re-alerting every minute.
 
 ## SQLite: how much can it hold
 
@@ -57,8 +58,8 @@ order-detail endpoint is the expensive one.
 
 - **Money never moves here.** Payment stays on ytpeps.com; this app creates
   pending orders and quotes. `ALLOW_ORDERS` is the hard gate.
-- **`DEMO_MODE`** short-circuits every store call: the mirror answers and the quote
-  is computed locally.
+- **`ALLOW_ORDERS`** is the hard gate: unless it is exactly `true`, an order is
+  quoted against the live store and then discarded — no address, no cart, no order.
 - **Tracking only exists after shipping.** `pending/unpaid` has no parcels;
   `packed` has `trackingNo: null`; `shipped` carries the number. Only
   `GET /orders/{id}` returns parcels, so the sync fetches details only for orders

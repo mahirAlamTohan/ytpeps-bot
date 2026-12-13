@@ -28,6 +28,7 @@ function Kpi({
   hint,
   icon: Icon,
   href,
+  target,
   delta,
 }: {
   value: string | number;
@@ -35,6 +36,7 @@ function Kpi({
   hint: string;
   icon: React.ComponentType<{ size?: number; stroke?: number; className?: string }>;
   href?: string;
+  target?: string;
   delta?: number;
 }) {
   const body = (
@@ -60,7 +62,15 @@ function Kpi({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{href ? <Link href={href}>{body}</Link> : body}</TooltipTrigger>
+      <TooltipTrigger asChild>
+        {href ? (
+          <Link target={target} href={href}>
+            {body}
+          </Link>
+        ) : (
+          body
+        )}
+      </TooltipTrigger>
       <TooltipContent side="bottom">{hint}</TooltipContent>
     </Tooltip>
   );
@@ -117,7 +127,7 @@ export default function Dashboard() {
   const delivered = statusCount('received');
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-4 pt-6">
+    <main className="mx-auto w-full max-w-7xl px-4 pt-6">
       <LatestEvent event={latest} />
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -160,7 +170,8 @@ export default function Dashboard() {
           label="Awaiting payment"
           hint="Pending orders with an unpaid balance. Payment happens on ytpeps.com."
           icon={IconClockHour4}
-          href="/orders"
+          href="https://ytpeps.com/orders"
+          target="_blank"
           delta={awaitingToday}
         />
       </section>
