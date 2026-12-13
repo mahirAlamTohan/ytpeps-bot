@@ -3,8 +3,8 @@ export const dynamic = 'force-dynamic';
 import { sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { orders } from '@/lib/db/schema';
-import { listOrders } from '@/lib/orders';
-import { OrdersTable, type OrderRow } from '@/components/orders-table';
+import { listOrders } from '@/features/orders/server/repository';
+import { OrdersTable, type OrderRow } from '@/features/orders/components/orders-table';
 
 export default function OrdersPage() {
   // Bounded read: the table is the working set, not the archive.

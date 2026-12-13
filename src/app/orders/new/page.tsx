@@ -3,9 +3,9 @@ export const dynamic = 'force-dynamic';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { addresses, products } from '@/lib/db/schema';
-import { profileView } from '@/lib/profiles';
-import { freightRules, getSetting } from '@/lib/settings';
-import { BulkOrderForm } from '@/components/bulk-order-form';
+import { profileView } from '@/features/store/server/profiles';
+import { freightRules, getSetting } from '@/features/settings/server/settings';
+import { BulkOrderForm } from '@/features/orders/components/bulk-order-form';
 
 export default function NewOrderPage() {
   const catalogue = db

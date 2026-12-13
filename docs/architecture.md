@@ -26,10 +26,10 @@ second service to deploy, monitor or keep in sync.
 | Operator config | `settings` table + `src/lib/settings-schema.ts` | Editable at `/settings`; `DEFAULTS` is the whitelist. |
 | Persistence | `src/lib/db/*` | Schema (drizzle) + ordered bootstrap migrations + one handle per process. |
 | Store client | `src/lib/ytpeps/client.ts` | Typed fetch wrapper, token cache in `kv`, 20 s timeout, one retry on 401. |
-| Domain | `src/lib/{sync,orders,cron,order-queue,profiles,notifications,activity}.ts` | Plain functions over the DB; no React, no HTTP. |
-| UI | `src/app/**`, `src/components/**` | Server components read the DB directly; client components own interaction state. |
+| Domain | `src/features/*/server/*`, `src/lib/*` | Plain functions over the DB; no React, no HTTP. |
+| UI | `src/app/**` (thin routes), `src/features/*/components`, `src/components/{shell,ui}` | Server components read the DB directly; client components own interaction state. |
 
-The parser (`src/lib/parse-order.mjs`) is deliberately pure and imported by both
+The parser (`src/features/orders/lib/parse-order.mjs`) is deliberately pure and imported by both
 the browser form and the server action, so the preview and the executed order
 cannot disagree.
 
@@ -115,7 +115,7 @@ timer does not.
 - **No client data-fetching library.** Pages are server-rendered from SQLite, so
   there is no waterfall to cache or dedupe. Where a client needs optimism
   (cancelling an order), it is local state plus a Server Action result — see
-  `orders-table.tsx`. Adding a query cache would duplicate what the RSC payload
+  `features/orders/components/orders-table.tsx`. Adding a query cache would duplicate what the RSC payload
   already is.
 - **No per-action auth check.** `proxy.ts` covers every route and every Server
   Action POST; `/api/cron` has its own secret. A second check in each action would
@@ -132,3 +132,9 @@ timer does not.
   pretending to be live.
 - Store credentials are one account, sealed with `CREDENTIALS_KEY`. Rotating that
   key invalidates saved logins (the UI says so and refuses to guess).
+
+## Repository layout
+
+Feature folders (`src/features/<feature>/{components,server,lib}`) with thin
+routes in `src/app`; the full tree and the reasoning are in the README and
+[decisions/0001](decisions/0001-feature-oriented-structure.md).

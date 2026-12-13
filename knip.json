@@ -1,6 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/app/**/{page,layout,route,actions,proxy}.{ts,tsx}", "scripts/*.mjs"],
+  "entry": [
+    "src/app/**/{page,layout,route,proxy}.{ts,tsx}",
+    "src/**/server/{actions,order-actions,job-actions}.ts",
+    "scripts/*.mjs"
+  ],
   "project": ["src/**/*.{ts,tsx,mjs}", "scripts/*.mjs"],
-  "ignoreDependencies": ["tailwindcss", "tw-animate-css", "shadcn"]
+  "ignoreDependencies": ["tailwindcss", "tw-animate-css", "shadcn"],
+  "ignoreIssues": {
+    "src/components/ui/**": ["exports"]
+  }
 }

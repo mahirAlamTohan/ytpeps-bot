@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { IconBox } from '@tabler/icons-react';
-import { LoginForm } from '@/components/login-form';
-import { authConfigured } from '@/lib/auth';
+import { LoginForm } from '@/features/auth/components/login-form';
+import { authConfigured } from '@/features/auth/server/auth';
 
 export const metadata: Metadata = { title: 'Unlock · PillJot', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';

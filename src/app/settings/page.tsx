@@ -4,12 +4,12 @@ import { desc } from 'drizzle-orm';
 import { IconCalendarStats, IconTerminal2 } from '@tabler/icons-react';
 import { db } from '@/lib/db';
 import { addresses, syncRuns } from '@/lib/db/schema';
-import { profileView } from '@/lib/profiles';
-import { getSetting, getSettingsForUi, lastSavedAt } from '@/lib/settings';
-import { jobList } from '@/lib/cron';
-import { SettingsPanels } from '@/components/settings-panels';
-import { ConfigForm } from '@/components/config-form';
-import { CronPanel } from '@/components/cron-panel';
+import { profileView } from '@/features/store/server/profiles';
+import { getSetting, getSettingsForUi, lastSavedAt } from '@/features/settings/server/settings';
+import { jobList } from '@/features/sync/server/cron';
+import { SettingsPanels } from '@/features/settings/components/settings-panels';
+import { ConfigForm } from '@/features/settings/components/config-form';
+import { CronPanel } from '@/features/settings/components/cron-panel';
 
 /**
  * A sync run stores a JSON blob of counts. Show that as a sentence, not as the
@@ -21,11 +21,12 @@ function runSummary(detail: string | null, ok: boolean): string {
   try {
     const d = JSON.parse(detail) as Record<string, unknown>;
     const parts: string[] = [];
-    if (typeof d.products === 'number') parts.push(`${d.products} products`);
-    if (typeof d.addresses === 'number') parts.push(`${d.addresses} addresses`);
-    if (typeof d.seen === 'number') parts.push(`${d.seen} orders`);
+    const pl = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+    if (typeof d.products === 'number') parts.push(pl(d.products, 'product'));
+    if (typeof d.addresses === 'number') parts.push(pl(d.addresses, 'address', 'addresses'));
+    if (typeof d.seen === 'number') parts.push(pl(d.seen, 'order'));
     if (typeof d.tracking === 'number') parts.push(`${d.tracking} tracked`);
-    if (typeof d.alerts === 'number') parts.push(`${d.alerts} alerts`);
+    if (typeof d.alerts === 'number') parts.push(pl(d.alerts, 'alert'));
     return parts.length ? parts.join(' · ') : 'ok';
   } catch {
     return detail.slice(0, 200);

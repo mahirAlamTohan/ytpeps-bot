@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { authRequired, SESSION_COOKIE, verifySession } from '@/lib/auth';
+import { authRequired, SESSION_COOKIE, verifySession } from '@/features/auth/server/auth';
 import { env } from '@/config/env';
 
 /**

@@ -452,39 +452,60 @@ Verified against the current tree:
 
 ## Project layout
 
+Routes are thin; a feature owns its components, its server actions and its
+queries. `server/` is imported only by server code, `lib/` is framework-free.
+
 ```
 src/
-  app/
-    page.tsx                 dashboard
-    orders/page.tsx          orders feed (server) → OrdersTable (client)
-    orders/new/page.tsx      paste form host
-    logs/, notifications/    activity + alerts
-    settings/                page, actions, form state
-    actions.ts               cancel, mark-read, run/toggle jobs, order detail
-    bulk/actions.ts          the order pipeline (server action)
-    api/cron/route.ts        the tick endpoint (x-sync-secret)
-    api/health/route.ts      probe (session-gated)
-    login/                   gate page + action
-  config/
-    env.ts                   the only reader of process.env
-    constants.ts             cookies, session length, lease and idempotency timings
+  app/                         routes only — read, compose, delegate
+    page.tsx                   dashboard
+    orders/page.tsx            orders feed → OrdersTable
+    orders/new/page.tsx        paste form host
+    logs/, notifications/      activity + alerts
+    settings/                  settings page + form state
+    api/cron/route.ts          the tick endpoint (x-sync-secret)
+    api/health/route.ts        probe (session-gated)
+    login/                     gate page
+  features/
+    orders/
+      components/              orders-table, order-detail, bulk-order-form,
+                               product-palette, parser-rules
+      server/                  actions (placement), order-actions (cancel, detail),
+                               repository (local-first writes + reads), queue, state
+      lib/parse-order.mjs      pure paste parser (shared client/server)
+    settings/
+      components/              config-form, cron-panel, settings-panels,
+                               account-panel, address-book, icon-button
+      server/                  actions (config, account, addresses), settings, state
+      schema.ts                setting defaults + the form groups
+    sync/server/               sync (products, addresses, orders, parcels),
+                               cron (due jobs), job-actions
+    dashboard/components/      kpi-tile, dashboard-panels
+    store/                     client (store API), errors, server/profiles
+    notifications/             server (queries, actions), components
+    activity/                  server/queries, components/logs-table
+    auth/                      server (session, rate limit, actions),
+                               components/login-form, lib/client-session
   components/
-    app-shell, bulk-order-form, orders-table, order-detail,
-    settings-panels, cron-panel, logs-table, notifications-list, ui/
-  lib/
-    parse-order.mjs          pure paste parser (shared client/server)
-    orders.ts                local-first writes, list + detail reads
-    sync.ts                  products, addresses, orders, parcels, notifications
-    cron.ts                  due-job scheduler, prune
-    order-queue.ts           placement lease + idempotency
-    rate-limit.ts            login rate limit (SQLite-backed)
-    ytpeps/client.ts         store API client
-    settings*.ts             DB-backed config + whitelist
-    db/                      drizzle schema, bootstrap migrations, handle
-  proxy.ts                   session gate for every route
-scripts/                     cron.sh, backup.mjs, prepare-standalone.mjs
-docs/                        architecture, reverse-engineered API notes, screenshots
+    shell/                     app-shell, latest-event
+    ui/                        dialog (Base UI), button, dropdown, tooltip, spinner
+  config/                      env (the only reader of process.env), constants
+  lib/                         db/, crypto, format, tones, async, use-now, tracking
+  proxy.ts                     session gate for every route
+scripts/                       cron.sh, backup.mjs, prepare-standalone.mjs
+docs/                          architecture, decisions (ADRs), API notes, screenshots
 ```
+
+## Decisions
+
+Significant choices are recorded as ADRs in [docs/decisions](docs/decisions):
+one decision per file, with context, the alternatives that lost, consequences and
+the trigger that would reopen it. Start with
+[0001 — feature-oriented structure](docs/decisions/0001-feature-oriented-structure.md).
+
+The working protocol: classify reversibility first (a two-way door is decided at
+~70% of the information), write the constraints before the options, pre-mortem the
+leader, record the ADR with a revisit trigger.
 
 ## Scripts
 

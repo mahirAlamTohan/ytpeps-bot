@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { jobList, runDueJobs, type JobId } from '@/lib/cron';
+import { jobList, runDueJobs, type JobId } from '@/features/sync/server/cron';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

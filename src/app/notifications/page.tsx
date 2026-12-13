@@ -2,9 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
 import { IconBell, IconCheck, IconListDetails } from '@tabler/icons-react';
-import { listNotifications, unreadCount } from '@/lib/notifications';
-import { markAllReadAction } from '@/app/actions';
-import { NotificationsList } from '@/components/notifications-list';
+import { listNotifications, unreadCount } from '@/features/notifications/server/notifications';
+import { markAllReadAction } from '@/features/notifications/server/actions';
+import { NotificationsList } from '@/features/notifications/components/notifications-list';
 
 export default function NotificationsPage() {
   const rows = listNotifications(200);

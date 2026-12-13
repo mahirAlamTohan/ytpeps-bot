@@ -1,6 +1,6 @@
 import { IconListDetails } from '@tabler/icons-react';
-import { listActivity } from '@/lib/activity';
-import { LogsTable } from '@/components/logs-table';
+import { listActivity } from '@/features/activity/server/activity';
+import { LogsTable } from '@/features/activity/components/logs-table';
 
 export const dynamic = 'force-dynamic';
 
