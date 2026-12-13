@@ -91,9 +91,12 @@ export function BulkOrderForm({
   const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
   const qty = lines.reduce((sum, l) => sum + l.qty, 0);
   const unknown = lines.filter((l) => !l.product);
+  // A line the store cannot fulfil is as blocking as an unknown SKU: the order
+  // would either be refused or arrive short.
+  const stockProblems = lines.filter((l) => l.product && (l.product.stock <= 0 || l.qty > l.product.stock));
   const shipping = subtotal > 0 && subtotal < freight.freeAt ? freight.fee : 0;
   const total = subtotal + shipping;
-  const ready = Boolean(parsed?.ok) && unknown.length === 0;
+  const ready = Boolean(parsed?.ok) && unknown.length === 0 && stockProblems.length === 0;
   const inputLines = text.trim() ? text.trim().split('\n').filter(Boolean).length : 0;
 
   const insertAddress = (id: string) => {
@@ -305,7 +308,10 @@ export function BulkOrderForm({
                           </>
                         )}
                         {l.product && l.product.stock <= 0 ? (
-                          <span className="ml-2 micro text-danger">out of stock</span>
+                          <span className="ml-2 micro text-danger">out of stock — remove it</span>
+                        ) : null}
+                        {l.product && l.product.stock > 0 && l.qty > l.product.stock ? (
+                          <span className="ml-2 micro text-danger">only {l.product.stock} in stock</span>
                         ) : null}
                       </td>
                       <td className="tabular px-2 py-1.5 text-right text-front-200">{l.qty}</td>
@@ -321,6 +327,17 @@ export function BulkOrderForm({
                 <p className="text-[12px] text-front-300">Nothing parsed yet.</p>
               </div>
             )}
+
+            {stockProblems.length ? (
+              <ul className="animate-[fade-in_160ms_ease-out] space-y-0.5 border-t border-base-300 bg-danger/[0.04] px-4 py-2.5 text-[11px] text-danger">
+                {stockProblems.map((l) => (
+                  <li key={`stock-${l.sku}`}>
+                    {l.sku}: {l.product && l.product.stock <= 0 ? 'out of stock' : `only ${l.product?.stock} in stock`} —
+                    remove the line or lower the quantity.
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
             {parsed?.warnings.length ? (
               <ul className="animate-[fade-in_160ms_ease-out] space-y-0.5 border-t border-base-300 px-4 py-2.5 text-[11px] text-warning">

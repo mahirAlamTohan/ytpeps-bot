@@ -12,7 +12,7 @@ Money never moves here. Payment and cancellation stay on the store.
 | Screen | Route | Screenshot |
 |---|---|---|
 | Dashboard | `/` | [dashboard.png](docs/screenshots/dashboard.png) |
-| Orders | `/orders` | [orders.png](docs/screenshots/orders.png) |
+| Orders | `/orders` | [orders.png](docs/screenshots/orders.png), [detail dialog](docs/screenshots/orders-detail.png) |
 | Make order | `/orders/new` | [make-order.png](docs/screenshots/make-order.png), [filled](docs/screenshots/make-order-filled.png) |
 | Activity log | `/logs` | [logs.png](docs/screenshots/logs.png) |
 | Notifications | `/notifications` | [notifications.png](docs/screenshots/notifications.png) |
@@ -51,14 +51,14 @@ store account.
 | Route | What it does | Notes |
 |---|---|---|
 | `/` | KPI tiles (products, orders, tracking, unpaid), status pipeline, fulfilment figures, latest events strip, event list | All counts read the local mirror, never the store |
-| `/orders` | Last 500 mirrored orders: order no, placed date, profile, status, payment, recipient, line count + hover breakdown, total, tracking | Cancel button appears only for `pending` + `unpaid` |
+| `/orders` | Search + status filter over the last 500 mirrored orders; a row opens a detail dialog with address, line items, parcels and events; tracking copies in one click | Cancel (with confirm) appears only for `pending` + `unpaid`; the row updates optimistically |
 | `/orders/new` | The paste form: intake pane, live priced ledger, saved-address insert, product palette (`Ctrl`/`Ctrl+/`), example paste, clear, submit | Submit is disabled until the address parses and every SKU resolves |
 | `/logs` | Activity stream with kind filters and expandable detail + metadata | Server-rendered; no poller, no refresh button |
 | `/notifications` | Alerts written by the sync (tracking, status, cancellation, new order, sync failure) with read state and filters | Bell badge in the header links here |
 | `/settings` | Store URL + API path, freight rules, example paste, job switches, intervals, recent sync runs, crontab line, store account, address book | Everything except boot switches is stored in SQLite |
 | `/login` | Password gate | Only shown when `APP_PASSWORD` is set |
 | `POST /api/cron` | Runs whatever job is due (or `?force=sync` / `force=prune` / `force=all`) | Requires `x-sync-secret`; fails closed if `SYNC_SECRET` is unset |
-| `GET /api/health` | Counts, last sync, whether ordering/gate/credentials are configured | Exempt from the session gate by design |
+| `GET /api/health` | Counts, last sync, whether ordering/gate/credentials are configured | Behind the session gate; not public |
 
 ---
 
@@ -73,7 +73,8 @@ paste ──► parseBulkOrder()            src/lib/parse-order.mjs   (pure, no 
               ▼
         resolveItems() against products where available = 1
         ├─ unknown SKU  →  error, with "did you mean" from Levenshtein
-        └─ delisted SKU →  "no longer sold by the store"
+        ├─ delisted SKU →  "no longer sold by the store"
+        └─ out of stock, or qty > stock → refused before the store is touched
               │
               ▼
         withOrderQueue()                src/lib/order-queue.ts
@@ -153,9 +154,14 @@ Two details that matter when reading the code:
 `data/app.db` starts around 150 KB. WAL, `busy_timeout=5000` and
 `foreign_keys=ON` are set once in `src/lib/db/index.ts`.
 
-**Schema creation is manual.** The app adds two columns idempotently on boot but
-does not create tables; a brand-new empty database fails at import with
-`no such table: products`. Run `bun run db:push` before the first start.
+**Schema is created on boot.** `src/lib/db/migrate.ts` applies ordered,
+idempotent steps recorded in `_migrations`, so a missing file is created and an
+older file only receives what it lacks. `bun run db:push` remains for deliberate
+schema tweaks during development, not for first run.
+
+The file is `DATABASE_URL`, else `./data/dev.db` in development and
+`./data/app.db` in production: a dev session cannot write the production file by
+accident.
 
 ---
 
@@ -174,6 +180,7 @@ does not create tables; a brand-new empty database fails at import with
 | `cron.pruneMinutes` | `1440` | Prune interval |
 | `cron.retentionDays` | `30` | Retention window for activity and read notifications |
 | `cron.syncEnabled` / `cron.pruneEnabled` | `1` | `0` switches the job off for the automatic tick |
+| `auth.loginPerMinute` | `10` | Login attempts per address per minute before the gate asks you to wait |
 
 Anything not in `DEFAULTS` is ignored on save; numeric fields are validated
 (`order.freightFee`, `order.freeShippingAt`) and values are capped at 20 000 chars.
@@ -182,7 +189,7 @@ Anything not in `DEFAULTS` is ignored on save; numeric fields are validated
 
 | Variable | Required | What happens without it |
 |---|---|---|
-| `DATABASE_URL` | no | Defaults to `./data/app.db`. A non-absolute path resolves to `./data/<basename>` |
+| `DATABASE_URL` | no | Defaults to `./data/dev.db` in development and `./data/app.db` in production. A non-absolute path resolves to `./data/<basename>` |
 | `APP_PASSWORD` | **yes in production** | Dev is open; production answers **503** until it is set |
 | `AUTH_SECRET` | recommended | Falls back to `APP_PASSWORD` for signing the session cookie. Changing either signs everyone out |
 | `CREDENTIALS_KEY` | **yes in production** | Encrypting/decrypting the store password throws; the order page warns before you try |
@@ -200,8 +207,7 @@ Anything not in `DEFAULTS` is ignored on save; numeric fields are validated
 
 ```bash
 bun install                 # dependencies (bun 1.4.2, Node >= 20)
-bun run db:push             # create/refresh tables in data/app.db
-bun dev                     # http://localhost:3000
+bun dev                     # http://localhost:3000 — creates data/dev.db on first boot
 ```
 
 Checks:
@@ -209,7 +215,6 @@ Checks:
 ```bash
 bun run lint                # eslint (jsx-a11y, no-deprecated)
 bunx tsc -p tsconfig.json --noEmit
-bun run test                # parser + tracking suites (31 assertions)
 bun run audit:dead          # knip: unused files/exports
 bun run audit:rules         # ast-grep rules in tools/astgrep
 bun run build               # production build + static copy into .next/standalone
@@ -265,8 +270,8 @@ created. Change it to exactly `true` when you are ready.
 ```bash
 cd /opt/pilljot
 bun install --frozen-lockfile
-bun run db:push                  # creates the tables — required on a fresh box
 bun run build                    # .next/standalone/server.js + copied static
+# the schema is created on first boot; db:push is only for deliberate changes
 mkdir -p data
 chown -R pilljot:pilljot /opt/pilljot
 ```
@@ -313,7 +318,7 @@ WantedBy=multi-user.target
 systemctl daemon-reload
 systemctl enable --now pilljot
 systemctl status pilljot
-curl -s localhost:3000/api/health
+curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/login   # 200
 ```
 
 `ProtectSystem=strict` plus `ReadWritePaths=/opt/pilljot/data` keeps the SQLite
@@ -390,14 +395,14 @@ bun install --frozen-lockfile
 bun run db:push            # idempotent; adds new columns/tables
 bun run build
 systemctl restart pilljot
-curl -s localhost:3000/api/health
+curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/login   # 200
 ```
 
 ---
 
 ## First-run checklist
 
-1. `bun run db:push` on a fresh database.
+1. Nothing to create: the database file and its schema are made on first boot.
 2. Open `/settings`, **Store account → connect**: store email + password, then save.
 3. Run **Store sync → run now** in Settings → Schedules. Watch for `6 products…`
    or an error in *Recent sync runs*.
@@ -417,47 +422,33 @@ curl -s localhost:3000/api/health
 | Login succeeds but you land back on `/login` | Cookie is `Secure`; you are on plain HTTP | Serve the desk over HTTPS (proxy), or use `next dev` locally |
 | Pages render but nothing is clickable in dev | Next 16 blocked the dev client on a non-localhost origin (`Blocked cross-origin request … /_next/hmr` in the dev log) | Add the host: `allowedDevOrigins: ['127.0.0.1', 'your-dev-tunnel.example.dev']` in `next.config.mjs`, restart |
 | Submit bounces to `/login?next=/orders/new` on an open dev desk | `sessionAlive()` needs the `pj_auth` cookie, and an open desk never sets one | Set `APP_PASSWORD` in dev too, or log in through the gate |
-| `no such table: products` on boot | Fresh database, schema never created | `bun run db:push` |
 | `CREDENTIALS_KEY is required in production` | Env missing after deploy | Set it, restart, reconnect the store account (a password sealed with another key cannot be opened) |
 | `/api/cron` returns 401 | `SYNC_SECRET` unset or the header does not match | Set it in `.env`; `cron.sh` reads the same file |
 | Order page says **Quote only** although `ALLOW_ORDERS` is set | The value must be exactly `true` — `TRUE`, `1`, `yes` do not count | Use `ALLOW_ORDERS=true` |
 | `/orders/new` shows `0 SKU loaded` | No sync has succeeded (no account, or login rejected) | Connect the account, run sync, read *Recent sync runs* |
-| `Average order` looks wrong | It is paid value ÷ all orders, cancelled included | Read it as a rough figure; see Known issues |
+| `Too many attempts` on the login form | More than `auth.loginPerMinute` tries in a minute from one address | Wait a minute, or raise the limit in Settings → Security |
 
 ---
 
 ## Known issues
 
-Verified against the current tree, not guesses:
+Verified against the current tree:
 
-- **`sessionAlive()` blocks submission on a password-less desk.** With no
-  `APP_PASSWORD`, no `pj_auth` cookie exists, so every submit is redirected to
-  `/login` — where the page itself says the desk is open. Dead end.
-- **Out-of-stock lines are orderable.** The ledger marks them `out of stock` but
-  still counts them in the subtotal and still enables submit; the store rejects or
-  partially fulfils.
-- **The `profile` column on `/orders` is always empty.** `orders.profile_id` and
-  `orders.profile_label` are read but never written by the sync or the place path.
-- **Parcels and parcel events are written but never shown.** `parcels` /
-  `parcel_events` have no reader; `parcel_events` also stores only the first event
-  set per parcel (the existence check is per parcel, not per event).
-- **`products.tiers` and `addresses.store_id` / `synced_at` are dead columns.**
-  Written or declared, never read.
-- **Dashboard "Average order" divides paid value by all orders**, including
-  cancelled ones.
-- **`/api/health` is unauthenticated** and reports counts, whether the gate is on,
-  whether ordering is enabled, and whether `CREDENTIALS_KEY` is set.
-- **No rate limit on `/login`** beyond a 500 ms delay per attempt.
-- **Recent sync runs print the raw JSON detail** (`{"products":6,…}`) in Settings.
+- **A password-less desk cannot submit an order.** With no `APP_PASSWORD` there is
+  no `pj_auth` cookie, so the form parks the draft and redirects to `/login`. That
+  is deliberate for a misconfigured deployment, but it also blocks the quote-only
+  dev flow — set a password in development too.
 - **No "test connection"** for the store URL, API path or account: a typo is only
-  discovered when a quote fails.
-- **`bun run seed` is broken** — it reads `data/products.json`, which does not
-  exist. Ordering never needs it; the sync seeds the catalogue.
-- **The standalone build writes a copy of `.env` into the output folder.** Check
-  before you copy `.next/standalone` anywhere.
-- **Cancel failures are silent in the UI** — they only reach `/logs`.
-
----
+  discovered when a quote or a sync fails.
+- **Store-side address edits are mirrored, local ones are not pushed.** The
+  address book is filled from the store; an address added locally is only used to
+  fill the paste.
+- **`products.tiers` is stored but not shown** — quantity-price tiers are mirrored
+  and unused.
+- **The standalone build writes a copy of `.env.production`** (and only that) into
+  the output folder; `scripts/prepare-standalone.mjs` removes every other env file.
+- **One instance.** The placement lease is SQLite + in-process; two instances on
+  one file would need Postgres.
 
 ## Project layout
 
@@ -465,26 +456,33 @@ Verified against the current tree, not guesses:
 src/
   app/
     page.tsx                 dashboard
-    orders/page.tsx          orders table + cancel
+    orders/page.tsx          orders feed (server) → OrdersTable (client)
     orders/new/page.tsx      paste form host
     logs/, notifications/    activity + alerts
     settings/                page, actions, form state
-    actions.ts               cancel, mark-read, run/toggle jobs
+    actions.ts               cancel, mark-read, run/toggle jobs, order detail
     bulk/actions.ts          the order pipeline (server action)
     api/cron/route.ts        the tick endpoint (x-sync-secret)
-    api/health/route.ts      probe
+    api/health/route.ts      probe (session-gated)
     login/                   gate page + action
-  components/               app shell, bulk form, ledger, panels, tables
+  config/
+    env.ts                   the only reader of process.env
+    constants.ts             cookies, session length, lease and idempotency timings
+  components/
+    app-shell, bulk-order-form, orders-table, order-detail,
+    settings-panels, cron-panel, logs-table, notifications-list, ui/
   lib/
     parse-order.mjs          pure paste parser (shared client/server)
-    sync.ts                  products, orders, parcels, notifications
+    orders.ts                local-first writes, list + detail reads
+    sync.ts                  products, addresses, orders, parcels, notifications
     cron.ts                  due-job scheduler, prune
     order-queue.ts           placement lease + idempotency
+    rate-limit.ts            login rate limit (SQLite-backed)
     ytpeps/client.ts         store API client
     settings*.ts             DB-backed config + whitelist
-    db/                      drizzle schema + sqlite bootstrap
+    db/                      drizzle schema, bootstrap migrations, handle
   proxy.ts                   session gate for every route
-scripts/                     cron.sh, backup.mjs, test suites
+scripts/                     cron.sh, backup.mjs, prepare-standalone.mjs
 docs/                        architecture, reverse-engineered API notes, screenshots
 ```
 
@@ -493,8 +491,7 @@ docs/                        architecture, reverse-engineered API notes, screens
 | Command | What it does |
 |---|---|
 | `bun dev` / `bun run build` / `bun start` | Next dev / standalone build / `next start` |
-| `bun run db:push` · `db:generate` · `db:studio` | drizzle-kit schema push, migration SQL, studio |
-| `bun test` | Parser + tracking suites |
+| `bun run db:push` · `db:generate` · `db:studio` | drizzle-kit schema push, SQL generation, studio |
 | `bun run lint` · `format` · `format:check` | ESLint, Prettier |
 | `bun run audit:dead` · `audit:rules` | knip, ast-grep rules |
 | `bun run backup` | Online SQLite backup into `data/backups` |

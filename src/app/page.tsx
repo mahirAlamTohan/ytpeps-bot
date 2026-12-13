@@ -55,7 +55,7 @@ function Kpi({
       </div>
       <div>
         <p className="tabular text-[28px] leading-none tracking-tight">{value}</p>
-        <p className="mt-2 text-[11px] uppercase tracking-[0.09em] text-front-200">{label}</p>
+        <p className="mt-2 text-[12px] text-front-200">{label}</p>
       </div>
     </div>
   );
@@ -96,11 +96,14 @@ export default function Dashboard() {
   const orderCount = count();
   const trackedCount = count(sql`tracking_no is not null`);
   const unpaid = count(sql`payment_status = 'unpaid' and status != 'cancelled'`);
+  // Money figures only ever count orders that are actually paid and still alive;
+  // mixing every order into the average made it a meaningless number.
+  const paidOrders = count(sql`payment_status = 'paid' and status != 'cancelled'`);
   const paidTotal =
     db
       .select({ n: sql<number>`coalesce(sum(total),0)` })
       .from(orders)
-      .where(sql`payment_status = 'paid'`)
+      .where(sql`payment_status = 'paid' and status != 'cancelled'`)
       .get()?.n ?? 0;
   const account = activeProfile();
 
@@ -122,7 +125,7 @@ export default function Dashboard() {
   const latest = events[0] ?? null;
   const unread = unreadCount();
 
-  const avg = orderCount ? paidTotal / orderCount : 0;
+  const avg = paidOrders ? paidTotal / paidOrders : 0;
   const inTransit = statusCount('shipped');
   const delivered = statusCount('received');
 
@@ -145,13 +148,13 @@ export default function Dashboard() {
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
           value={productCount}
-          label="Products mirrored"
+          label="Products"
           hint="Catalogue rows in the local SQLite mirror, refreshed by the cron sync."
           icon={IconPackage}
         />
         <Kpi
           value={orderCount}
-          label="Orders mirrored"
+          label="Orders"
           hint="Every order the store has returned for this account, priced and tracked."
           icon={IconReceipt2}
           href="/orders"
@@ -182,6 +185,9 @@ export default function Dashboard() {
             <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Order pipeline</h2>
             <span className="tabular text-[11px] text-front-300">{orderCount} total</span>
           </div>
+          <p className="mb-2 text-[11px] text-front-300">
+            Newest first by status · % of all mirrored orders
+          </p>
           <ul className="space-y-2">
             {STATUSES.map((s) => {
               const n = statusCount(s);
@@ -226,11 +232,11 @@ export default function Dashboard() {
               <dd className="tabular text-success">{delivered}</dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-base-300/60 pt-3">
-              <dt className="text-front-200">Paid value</dt>
+              <dt className="text-front-200">Paid value (live orders)</dt>
               <dd className="tabular">{money(paidTotal)}</dd>
             </div>
             <div className="flex items-baseline justify-between">
-              <dt className="text-front-200">Average order</dt>
+              <dt className="text-front-200">Average paid order</dt>
               <dd className="tabular">{money(avg)}</dd>
             </div>
             <div className="flex items-baseline justify-between">

@@ -14,6 +14,7 @@ const FILTERS = [
   { id: 'profile', label: 'Account' },
   { id: 'address', label: 'Addresses' },
   { id: 'sync', label: 'Sync' },
+  { id: 'cron', label: 'Cron' },
 ] as const;
 
 function dayKey(iso: string) {

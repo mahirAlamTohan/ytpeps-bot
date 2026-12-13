@@ -35,6 +35,8 @@ export const DEFAULTS: Record<string, string> = {
   'cron.retentionDays': '30',
   'cron.syncEnabled': '1',
   'cron.pruneEnabled': '1',
+  // security
+  'auth.loginPerMinute': '10',
 };
 
 type SettingField = {
@@ -46,7 +48,7 @@ type SettingField = {
 };
 
 export type SettingGroup = {
-  id: 'store' | 'order';
+  id: 'store' | 'order' | 'security';
   title: string;
   description: string;
   fields: SettingField[];
@@ -96,6 +98,19 @@ export const SETTING_GROUPS: SettingGroup[] = [
         placeholder: DEFAULT_EXAMPLE,
         help: 'Loaded by the Example button and shown as the placeholder.',
         multiline: true,
+      },
+    ],
+  },
+  {
+    id: 'security',
+    title: 'Security',
+    description: 'How hard the front door is to knock on.',
+    fields: [
+      {
+        key: 'auth.loginPerMinute',
+        label: 'Login attempts per minute',
+        placeholder: '10',
+        help: 'Per address, before the gate asks you to wait. 1–100.',
       },
     ],
   },

@@ -8,6 +8,7 @@ import { mapLimit } from '@/lib/async';
 import { parseBulkOrder, resolveItems, suggestProducts } from '@/lib/parse-order.mjs';
 import { activeProfile, credentialsFor, markUsed } from '@/lib/profiles';
 import { recallOrder, rememberOrder, withOrderQueue } from '@/lib/order-queue';
+import { saveAddressFromStore, savePlacedOrder } from '@/lib/orders';
 import { createHash } from 'node:crypto';
 import { logActivity } from '@/lib/activity';
 import type { BulkLine, BulkState } from './state';
@@ -93,16 +94,36 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
   const profile = activeProfile();
   const profileLabel = profile?.label ?? 'no account';
 
-  const creds = profile
-    ? credentialsFor(profile.id)
-    : process.env.YTPEPS_EMAIL && process.env.YTPEPS_PASSWORD
-      ? { email: process.env.YTPEPS_EMAIL, password: process.env.YTPEPS_PASSWORD }
-      : null;
+  if (!profile) {
+    return {
+      status: 'error',
+      message: 'No store login: connect the store account in Settings before placing an order.',
+      warnings: parsed.warnings,
+      address: parsed.address,
+      lines,
+    };
+  }
 
+  // The store would reject these anyway; say so before touching it.
+  const shortfall = lines.filter((l) => l.stock <= 0 || l.qty > l.stock);
+  if (shortfall.length) {
+    const detail = shortfall
+      .map((l) => (l.stock <= 0 ? `${l.sku} is out of stock` : `${l.sku}: only ${l.stock} in stock`))
+      .join('; ');
+    return {
+      status: 'error',
+      message: `${detail} — remove the line or lower the quantity.`,
+      warnings: parsed.warnings,
+      address: parsed.address,
+      lines,
+    };
+  }
+
+  const creds = credentialsFor(profile.id);
   if (!creds) {
     return {
       status: 'error',
-      message: 'No store login: add a profile in Settings, then pick it here.',
+      message: 'The connected store account has no usable login — reconnect it in Settings.',
       warnings: parsed.warnings,
       address: parsed.address,
       lines,
@@ -202,7 +223,11 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
 
     const order = await api.placeOrder(quote.quoteToken, 'Bulk order from the hub');
     rememberOrder(fingerprint, order.orderNo);
-    if (profile) markUsed(profile.id);
+    // Local-first: the order exists here before the next sync would find it, and
+    // these rows are the only record of who placed it.
+    savePlacedOrder({ order, profileId: profile.id, profileLabel, lines });
+    saveAddressFromStore(quote.address);
+    markUsed(profile.id);
     logActivity({
       kind: 'order',
       level: 'success',

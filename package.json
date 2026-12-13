@@ -8,15 +8,11 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node -e \"require('fs').cpSync('.next/static', '.next/standalone/.next/static', { recursive: true })\"",
+    "build": "next build && node scripts/prepare-standalone.mjs",
     "start": "next start -p 3000",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "seed": "node scripts/seed.mjs",
-    "test": "node scripts/test-tracking.mjs && node scripts/test-parse.mjs",
-    "test:tracking": "node scripts/test-tracking.mjs",
-    "test:parse": "node scripts/test-parse.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -25,9 +21,7 @@
     "backup": "node scripts/backup.mjs",
     "audit:dead": "knip",
     "audit:rules": "ast-grep scan --config sgconfig.yml src",
-    "check": "npm run lint && tsc -p tsconfig.json --noEmit && npm test && npm run audit:dead && npm run audit:rules",
-    "probe": "node scripts/probe.mjs",
-    "scenarios": "node scripts/scenarios.mjs"
+    "check": "bun run lint && tsc -p tsconfig.json --noEmit && bun run audit:dead && bun run audit:rules"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.56.0",

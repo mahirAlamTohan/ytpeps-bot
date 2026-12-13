@@ -27,13 +27,18 @@ export function ProductPalette({
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    // Sold-out products are not offered: selecting one could only produce an
+    // order the store will refuse.
+    const sellable = catalogue.filter((p) => p.stock > 0);
     const pool = needle
-      ? catalogue.filter((p) => p.sku.toLowerCase().includes(needle) || p.name.toLowerCase().includes(needle))
-      : catalogue;
+      ? sellable.filter((p) => p.sku.toLowerCase().includes(needle) || p.name.toLowerCase().includes(needle))
+      : sellable;
     const rank = (p: Product) =>
       p.sku.toLowerCase().startsWith(needle) ? 0 : p.name.toLowerCase().startsWith(needle) ? 1 : 2;
     return [...pool].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).slice(0, 10);
   }, [query, catalogue]);
+
+  const soldOut = useMemo(() => catalogue.filter((p) => p.stock <= 0).length, [catalogue]);
 
   useEffect(() => {
     if (!open) return;
@@ -156,7 +161,9 @@ export function ProductPalette({
           <span>↑ ↓ move</span>
           <span>↵ insert as “SKU x 1”</span>
           <span>esc close</span>
-          <span className="ml-auto tabular">{catalogue.length} SKU</span>
+          <span className="ml-auto tabular">
+            {catalogue.length - soldOut} SKU{soldOut > 0 ? ` · ${soldOut} sold out` : ''}
+          </span>
         </div>
       </div>
     </div>

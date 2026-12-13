@@ -15,7 +15,7 @@ import type { FormState } from './state';
 
 /** A value this long is a mistake or an attack, never a setting. */
 const MAX_VALUE = 20_000;
-const NUMERIC_KEYS = new Set(['order.freightFee', 'order.freeShippingAt']);
+const NUMERIC_KEYS = new Set(['order.freightFee', 'order.freeShippingAt', 'auth.loginPerMinute']);
 
 export async function saveConfig(_prev: FormState, fd: FormData): Promise<FormState> {
   const entries: Record<string, string> = {};

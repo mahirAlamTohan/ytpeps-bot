@@ -301,7 +301,7 @@ export function SettingsPanels({ account, addresses }: { account: Account; addre
           <div className="flex items-center gap-2">
             <IconMapPin size={16} className="text-front-300" />
             <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Addresses</h2>
-            <span className="tabular text-[11px] text-front-300">{addresses.length}</span>
+            <span className="tabular text-[11px] text-front-300">({addresses.length})</span>
           </div>
           {!addingAddress ? (
             <button

@@ -11,6 +11,27 @@ import { SettingsPanels } from '@/components/settings-panels';
 import { ConfigForm } from '@/components/config-form';
 import { CronPanel } from '@/components/cron-panel';
 
+/**
+ * A sync run stores a JSON blob of counts. Show that as a sentence, not as the
+ * raw object it was saved as.
+ */
+function runSummary(detail: string | null, ok: boolean): string {
+  if (!ok) return detail?.slice(0, 200) ?? 'failed';
+  if (!detail) return 'ok';
+  try {
+    const d = JSON.parse(detail) as Record<string, unknown>;
+    const parts: string[] = [];
+    if (typeof d.products === 'number') parts.push(`${d.products} products`);
+    if (typeof d.addresses === 'number') parts.push(`${d.addresses} addresses`);
+    if (typeof d.seen === 'number') parts.push(`${d.seen} orders`);
+    if (typeof d.tracking === 'number') parts.push(`${d.tracking} tracked`);
+    if (typeof d.alerts === 'number') parts.push(`${d.alerts} alerts`);
+    return parts.length ? parts.join(' · ') : 'ok';
+  } catch {
+    return detail.slice(0, 200);
+  }
+}
+
 export default function SettingsPage() {
   const savedAt = lastSavedAt();
   const account = profileView();
@@ -84,7 +105,7 @@ export default function SettingsPage() {
                   </span>
                   <span className="text-front-300">{r.source}</span>
                   <span className={`min-w-0 flex-1 truncate ${r.ok ? 'text-front-200' : 'text-danger'}`}>
-                    {r.detail ?? (r.ok ? 'ok' : 'failed')}
+                    {runSummary(r.detail, r.ok)}
                   </span>
                 </li>
               ))}

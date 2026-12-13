@@ -151,7 +151,7 @@ const FIELD_HINTS = {
 
 const REQUIRED_FIELDS = ['name', 'street', 'city', 'postalCode', 'phone'];
 
-export function normaliseText(input) {
+function normaliseText(input) {
   return String(input ?? '')
     .replace(/\u00a0/g, ' ')
     .replace(/[\u200b-\u200d\ufeff]/g, '')
@@ -289,7 +289,7 @@ const QTY_SUFFIX = /(kits?|pcs?|units?|boxes?|vials?|packs?|bottles?)$/i;
 const strip = (token) => String(token).replace(/^[^\w]+|[^\w]+$/g, '');
 const isSeparator = (token) => SEPARATOR.test(token);
 
-export function parseOrderLine(line) {
+function parseOrderLine(line) {
   const raw = String(line ?? '').trim();
   if (!raw) return null;
 
@@ -360,7 +360,7 @@ function nameKey(value) {
  * then exact name, then a unique partial name. Ambiguity resolves to null so
  * the UI can ask instead of guessing.
  */
-export function findProduct(identifier, catalogue) {
+function findProduct(identifier, catalogue) {
   const key = skuKey(identifier);
   if (!key) return null;
   const bySku = catalogue.find((p) => skuKey(p.sku) === key);

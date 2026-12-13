@@ -5,6 +5,7 @@ import { getClient, type YtpepsOrder } from '@/lib/ytpeps/client';
 import { extractTracking } from '@/lib/tracking.mjs';
 import { logActivity } from '@/lib/activity';
 import { notify } from '@/lib/notifications';
+import { saveAddressesFromStore } from '@/lib/orders';
 
 const now = () => new Date().toISOString();
 
@@ -215,6 +216,14 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
     }
 
     for (const p of order.parcels ?? []) {
+      const seenEvents = new Set(
+        db
+          .select()
+          .from(parcelEvents)
+          .where(eq(parcelEvents.parcelId, p.id))
+          .all()
+          .map((e) => `${e.type}|${e.occurredAt ?? ''}|${e.toStatus ?? ''}`),
+      );
       db.insert(parcels)
         .values({
           id: p.id,
@@ -241,9 +250,12 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
         .run();
 
       for (const e of p.events ?? []) {
-        const exists =
-          db.select({ id: parcelEvents.id }).from(parcelEvents).where(eq(parcelEvents.parcelId, p.id)).all().length > 0;
-        if (exists) continue; // events are append-only; a re-sync of the same set is a no-op
+        // Events are append-only, keyed by what actually happened — not by
+        // "this parcel already has events", which used to drop everything
+        // after the first sync.
+        const key = `${e.type}|${e.occurredAt ?? ''}|${e.toStatus ?? ''}`;
+        if (seenEvents.has(key)) continue;
+        seenEvents.add(key);
         db.insert(parcelEvents)
           .values({
             parcelId: p.id,
@@ -285,24 +297,37 @@ async function syncOrders(): Promise<{ seen: number; detailed: number; tracking:
   return { seen: all.length, detailed, tracking: withTracking, alerts };
 }
 
+/** The store's address book is the authoritative one; mirror it locally. */
+async function syncAddresses(): Promise<number> {
+  const api = getClient();
+  const list = await api.addresses();
+  saveAddressesFromStore(list);
+  return list.length;
+}
+
 export async function runSync(source = 'cron') {
   const startedAt = now();
   const run = db.insert(syncRuns).values({ startedAt, source, ok: false }).returning({ id: syncRuns.id }).get();
   try {
     const productCount = await syncProducts();
+    const addressCount = await syncAddresses();
     const orderStats = await syncOrders();
     db.update(syncRuns)
-      .set({ ok: true, finishedAt: now(), detail: JSON.stringify({ products: productCount, ...orderStats }) })
+      .set({
+        ok: true,
+        finishedAt: now(),
+        detail: JSON.stringify({ products: productCount, addresses: addressCount, ...orderStats }),
+      })
       .where(eq(syncRuns.id, run.id))
       .run();
     logActivity({
       kind: 'sync',
       level: 'success',
       title: 'Sync complete',
-      detail: `${productCount} products · ${orderStats.seen} orders seen, ${orderStats.detailed} detailed, ${orderStats.alerts} alert(s)`,
-      meta: { source, products: productCount, ...orderStats },
+      detail: `${productCount} products · ${addressCount} addresses · ${orderStats.seen} orders seen, ${orderStats.detailed} detailed, ${orderStats.alerts} alert(s)`,
+      meta: { source, products: productCount, addresses: addressCount, ...orderStats },
     });
-    return { ok: true, products: productCount, ...orderStats };
+    return { ok: true, products: productCount, addresses: addressCount, ...orderStats };
   } catch (err) {
     db.update(syncRuns)
       .set({ ok: false, finishedAt: now(), detail: err instanceof Error ? err.message : String(err) })

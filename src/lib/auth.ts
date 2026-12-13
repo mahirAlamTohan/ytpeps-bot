@@ -8,28 +8,25 @@
  *
  * Uses Web Crypto so the same code runs in `proxy.ts` and in Server Actions.
  */
+import { MARKER_COOKIE, SESSION_COOKIE, SESSION_DAYS } from '@/config/constants';
+import { env } from '@/config/env';
 
-export const SESSION_COOKIE = 'pj_session';
-/** Non-secret, readable twin of the session — lets the client notice expiry. */
-export const MARKER_COOKIE = 'pj_auth';
-const SESSION_DAYS = 30;
+export { MARKER_COOKIE, SESSION_COOKIE };
 
 function secret(): string {
   // AUTH_SECRET is preferred; APP_PASSWORD is an acceptable fallback so a single
   // env var is enough to bring the gate up. Rotating either signs everyone out.
-  const dedicated = process.env.AUTH_SECRET;
-  if (dedicated) return dedicated;
-  return process.env.APP_PASSWORD ?? '';
+  return env.authSecret ?? env.appPassword ?? '';
 }
 
 /** False in local dev with no password set — the app stays open there on purpose. */
 export function authConfigured(): boolean {
-  return Boolean(process.env.APP_PASSWORD);
+  return Boolean(env.appPassword);
 }
 
 /** Production without a password is a misconfiguration, not an open door. */
 export function authRequired(): boolean {
-  return authConfigured() || process.env.NODE_ENV === 'production';
+  return authConfigured() || env.isProduction;
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -73,8 +70,7 @@ export async function verifySession(token: string | undefined | null): Promise<b
 
 /** Constant-time-ish password check — both sides are HMAC'd before comparing. */
 export async function passwordMatches(input: string): Promise<boolean> {
-  const expected = process.env.APP_PASSWORD;
-
+  const expected = env.appPassword;
   if (!expected) return false;
   return equal(await sign(input), await sign(expected));
 }

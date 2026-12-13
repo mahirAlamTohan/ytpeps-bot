@@ -2,9 +2,19 @@ import Database from 'better-sqlite3';
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import { bootWarnings, env } from '@/config/env';
+import { migrate } from './migrate';
 import * as schema from './schema';
 
-const file = process.env.DATABASE_URL ?? './data/app.db';
+/**
+ * One SQLite handle per process, created (and migrated) on first import.
+ *
+ * The file is `DATABASE_URL`, else ./data/dev.db in development and
+ * ./data/app.db in production — a development session can never write to the
+ * production file by accident. A missing file is created and migrated, not an
+ * error.
+ */
+const file = env.databaseUrl;
 // Keep the path statically scoped to ./data so the bundler does not trace the
 // whole project into the server output.
 const resolved = path.isAbsolute(file) ? file : path.join(process.cwd(), 'data', path.basename(file));
@@ -26,15 +36,11 @@ if (!g.__sqlite) {
   sqlite.pragma('synchronous = NORMAL');
   sqlite.pragma('busy_timeout = 5000');
   sqlite.pragma('foreign_keys = ON');
-  // No migration tool on a $10 box: columns are added here, idempotently.
-  const columns = sqlite.prepare('pragma table_info(products)').all() as { name: string }[];
-  if (!columns.some((c) => c.name === 'available')) {
-    sqlite.exec('alter table products add column available integer not null default 1');
-  }
-  const profileColumns = sqlite.prepare('pragma table_info(profiles)').all() as { name: string }[];
-  if (!profileColumns.some((c) => c.name === 'deleted_at')) {
-    sqlite.exec('alter table profiles add column deleted_at text');
-  }
+
+  const { applied } = migrate(sqlite);
+  if (applied.length) console.warn(`[db] ${resolved} — applied ${applied.join(', ')}`);
+  for (const warning of bootWarnings()) console.warn(`[env] ${warning}`);
+
   g.__sqlite = sqlite;
   g.__db = drizzle(sqlite, { schema });
 }

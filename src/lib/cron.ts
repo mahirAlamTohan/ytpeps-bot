@@ -156,7 +156,7 @@ export async function runDueJobs(force: JobId[] = []): Promise<JobResult[]> {
         out.push({
           id: job.id,
           ok: true,
-          message: `${r.products} products · ${r.seen} orders seen · ${r.tracking} with tracking`,
+          message: `${r.products} products · ${r.addresses} addresses · ${r.seen} orders seen · ${r.tracking} with tracking`,
         });
       } else {
         const r = prune();

@@ -52,24 +52,3 @@ function firstEventTime(parcels, type) {
   }
   return null;
 }
-
-/** Human status for the dashboard and the alerts. */
-export function describeOrder(order) {
-  const t = extractTracking(order);
-  if (order.status === 'cancelled') return 'cancelled';
-  if (order.paymentStatus === 'unpaid') return 'awaiting payment';
-  if (order.status === 'received') return 'delivered';
-  if (t.trackingNo) return `in transit · ${t.trackingNo}`;
-  if (order.status === 'packed') return 'preparing to ship (no tracking yet)';
-  return order.status;
-}
-
-/** "KLOW80 (GHK-Cu…" vs "klow80" — normalise for name/sku lookup. */
-export function normalizeSku(value) {
-  return String(value ?? '')
-    .normalize('NFKC')
-    .toUpperCase()
-    .replace(/[\u2010-\u2015\u2212]/g, '-') // hyphen variants incl. non-breaking
-    .replace(/\s+/g, '')
-    .trim();
-}

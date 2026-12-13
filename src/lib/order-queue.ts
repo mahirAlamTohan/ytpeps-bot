@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { kv } from '@/lib/db/schema';
+import { ORDER_IDEMPOTENCY_MS, ORDER_LOCK } from '@/config/constants';
 
 /**
  * One order at a time, desk-wide.
@@ -15,9 +16,7 @@ import { kv } from '@/lib/db/schema';
  * after STALE_MS, and a run that legitimately takes longer keeps refreshing it.
  */
 const LOCK_KEY = 'order.lock';
-const STALE_MS = 120_000;
-const WAIT_MS = 30_000;
-const REFRESH_MS = 20_000;
+const { staleMs: STALE_MS, waitMs: WAIT_MS, refreshMs: REFRESH_MS } = ORDER_LOCK;
 
 const now = () => new Date().toISOString();
 
@@ -73,7 +72,7 @@ export async function withOrderQueue<T>(fn: () => Promise<T>): Promise<T> {
 /* ---------------------------------------------------------------- dedupe -- */
 
 const IDEMPOTENCY_KEY = 'order.idem';
-const IDEMPOTENCY_MS = 15 * 60_000;
+const IDEMPOTENCY_MS = ORDER_IDEMPOTENCY_MS;
 
 /**
  * A double click, a retry after a timeout, two tabs on the same paste — all
