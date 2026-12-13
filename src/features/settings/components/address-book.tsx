@@ -146,7 +146,7 @@ export function AddressBook({ addresses }: { addresses: AddressRow[] }) {
         ) : null}
 
         {addresses.map((a) => (
-          <div key={a.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-2 text-[12px]">
+          <div key={a.id} className="flex flex-col gap-1 px-4 py-2.5 text-[12px] sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-3 sm:gap-y-1">
             <div className="min-w-[180px]">
               <p className="text-front-100">
                 {a.label ? <span className="text-front-300">{a.label} · </span> : null}
@@ -168,7 +168,7 @@ export function AddressBook({ addresses }: { addresses: AddressRow[] }) {
               </span>
             ) : null}
 
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 sm:ml-auto">
               {!a.isDefault ? (
                 <form action={makeDefaultAddress}>
                   <input type="hidden" name="id" value={a.id} />

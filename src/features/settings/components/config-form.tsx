@@ -24,10 +24,10 @@ export function ConfigForm({ values }: { values: Record<string, string> }) {
         const Icon = ICONS[group.id] ?? IconWorld;
         return (
           <section key={group.id} className="rounded-lg border border-base-300">
-            <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+            <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
               <Icon size={16} className="text-front-300" />
               <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">{group.title}</h2>
-              <span className="ml-auto text-[11px] text-front-300">{group.description}</span>
+              <span className="w-full text-[11px] text-front-300 sm:ml-auto sm:w-auto sm:text-right">{group.description}</span>
             </header>
 
             <div className="grid gap-3 p-3 sm:grid-cols-2">
@@ -65,11 +65,11 @@ export function ConfigForm({ values }: { values: Record<string, string> }) {
         );
       })}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-md border border-primary-500 bg-primary-500 px-4 py-2 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary-600 disabled:opacity-60"
+          className="flex items-center gap-2 whitespace-nowrap rounded-md border border-primary-500 bg-primary-500 px-4 py-2 text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary-600 disabled:opacity-60"
         >
           {pending ? <Spinner size={14} /> : <IconDeviceFloppy size={14} />}
           {pending ? 'saving' : 'save configuration'}

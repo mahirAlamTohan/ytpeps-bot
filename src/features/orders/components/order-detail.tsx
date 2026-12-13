@@ -105,7 +105,7 @@ export function OrderDetailDialog({ orderId, onClose }: { orderId: number | null
     <Dialog open={orderId !== null} onOpenChange={(open) => (!open ? onClose() : undefined)}>
       <DialogContent className="flex max-h-[88dvh] w-[calc(100%-2rem)] max-w-[820px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[820px]">
         <DialogHeader className="gap-0 border-b border-base-300 bg-base-200 px-4 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 pr-10">
             <IconPackage size={16} className="text-front-300" />
             <div className="min-w-0 flex-1">
               <DialogTitle className="tabular truncate text-[14px] font-medium">

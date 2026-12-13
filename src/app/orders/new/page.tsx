@@ -53,7 +53,7 @@ export default function NewOrderPage() {
             will execute.
           </p>
         </div>
-        <span className="tabular text-[11px] text-front-300">{catalogue.length} SKU loaded</span>
+        <span className="tabular text-[11px] text-front-300">{catalogue.length} products in catalogue</span>
       </div>
 
       {credentialsMissing ? (

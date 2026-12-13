@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconSearch, IconPackage, IconX } from '@tabler/icons-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 type Product = { id: number; sku: string; name: string; price: number; stock: number };
 
@@ -9,6 +10,9 @@ type Product = { id: number; sku: string; name: string; price: number; stock: nu
  * Command-palette style product picker, opened with Ctrl+/ (or Cmd+/) from the
  * paste area, or the "Add item" button. Typing filters the local catalogue by
  * SKU and by name; Enter inserts `<SKU> x 1` at the caret.
+ *
+ * Runs on the shared Dialog primitive: portal, focus trap, Escape and scroll
+ * containment come from there instead of a local overlay.
  */
 export function ProductPalette({
   open,
@@ -50,45 +54,21 @@ export function ProductPalette({
 
   useEffect(() => setActive(0), [query]);
 
-  // Escape must work even when focus is on a list row, and the caret belongs
-  // back in the paste area after closing.
-  useEffect(() => {
-    if (!open) return;
-    const opener = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      opener?.focus();
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const pick = (product: Product | undefined) => {
     if (product) onPick(product);
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center px-4 pt-[12vh]">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close the catalogue"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-[2px]"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Catalogue picker"
-        className="relative w-full max-w-[540px] animate-[pop-in_140ms_ease-out] overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
+    <Dialog open={open} onOpenChange={(next) => (!next ? onClose() : undefined)}>
+      <DialogContent
+        showCloseButton={false}
+        className="top-[12vh] max-h-none w-[calc(100%-2rem)] max-w-[560px] translate-y-0 sm:max-w-[560px] gap-0 overflow-hidden p-0"
       >
+        <DialogTitle className="sr-only">Catalogue picker</DialogTitle>
+        <DialogDescription className="sr-only">
+          Search the product catalogue and insert a SKU into the paste.
+        </DialogDescription>
+
         <div className="flex items-center gap-2 border-b border-base-300 px-3 py-2.5">
           <IconSearch size={15} className="text-front-300" />
           <input
@@ -105,9 +85,6 @@ export function ProductPalette({
               } else if (e.key === 'Enter') {
                 e.preventDefault();
                 pick(results[active]);
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                onClose();
               }
             }}
             placeholder="Search SKU or product name…"
@@ -146,11 +123,7 @@ export function ProductPalette({
                   <span className="tabular w-[64px] shrink-0 text-primary-500">{p.sku}</span>
                   <span className="min-w-0 flex-1 truncate text-front-100">{p.name}</span>
                   <span className="tabular shrink-0 text-front-300">${p.price.toFixed(2)}</span>
-                  <span
-                    className={`tabular w-[54px] shrink-0 text-right text-[10px] ${p.stock > 0 ? 'text-front-300' : 'text-danger'}`}
-                  >
-                    {p.stock > 0 ? `${p.stock} in` : 'out'}
-                  </span>
+                  <span className="tabular w-[54px] shrink-0 text-right text-[10px] text-front-300">{p.stock} in</span>
                 </button>
               </li>
             ))
@@ -165,7 +138,7 @@ export function ProductPalette({
             {catalogue.length - soldOut} SKU{soldOut > 0 ? ` · ${soldOut} sold out` : ''}
           </span>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -117,7 +117,7 @@ export function AppShell({
                   <Link
                     href="/notifications"
                     aria-label={unread ? `${unread} unread events` : 'Notifications'}
-                    className="relative grid size-8 place-items-center rounded-md border border-base-300 text-front-200 transition-colors hover:border-primary-400 hover:text-front-100"
+                    className="relative grid size-9 place-items-center rounded-md border border-base-300 text-front-200 transition-colors hover:border-primary-400 hover:text-front-100"
                   >
                     <IconBell className="size-4" />
                     {unread > 0 ? (
@@ -138,7 +138,7 @@ export function AppShell({
                     href="/settings"
                     aria-label="Settings"
                     aria-current={pathname.startsWith('/settings') ? 'page' : undefined}
-                    className={`grid size-8 place-items-center rounded-md border transition-colors ${
+                    className={`grid size-9 place-items-center rounded-md border transition-colors ${
                       pathname.startsWith('/settings')
                         ? 'border-primary-400 text-primary-500'
                         : 'border-base-300 text-front-200 hover:border-primary-400 hover:text-front-100'

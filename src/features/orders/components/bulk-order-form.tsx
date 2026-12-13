@@ -232,27 +232,43 @@ export function BulkOrderForm({
             </span>
           </header>
 
-          <div className="flex items-baseline justify-between gap-4 border-b border-base-300 px-4 py-2.5">
-            <div className="text-[12px] leading-5">
-              {parsed?.address.name ? (
-                <>
-                  <span className="text-front-100">{parsed.address.name}</span>
-                  <span className="text-base-300"> · </span>
-                  <span className="text-front-200">
+          <div className="border-b border-base-300 px-4 py-2.5">
+            {parsed?.address.name ? (
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] leading-5">
+                <div className="col-span-2 flex items-baseline justify-between gap-3">
+                  <div className="min-w-0">
+                    <dt className="micro">Recipient</dt>
+                    <dd className="truncate text-front-100">{parsed.address.name}</dd>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <dt className="micro">Phone</dt>
+                    <dd className={`tabular ${parsed.address.phone ? 'text-front-200' : 'text-warning'}`}>
+                      {parsed.address.phone || 'missing'}
+                    </dd>
+                  </div>
+                </div>
+                <div className="col-span-2">
+                  <dt className="micro">Street</dt>
+                  <dd className="truncate text-front-200">
+                    {parsed.address.street}
+                    {parsed.address.apt ? ` · ${parsed.address.apt}` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="micro">City / state / ZIP</dt>
+                  <dd className="truncate text-front-200">
                     {parsed.address.city}
                     {parsed.address.region ? `, ${parsed.address.region}` : ''} {parsed.address.postalCode}
-                  </span>
-                </>
-              ) : (
-                <span className="text-front-300">No address parsed</span>
-              )}
-            </div>
-            {parsed?.address.street ? (
-              <span className="hidden max-w-[46%] truncate text-right text-[11px] text-front-300 sm:block">
-                {parsed.address.street}
-                {parsed.address.apt ? ` · ${parsed.address.apt}` : ''}
-              </span>
-            ) : null}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="micro">Country</dt>
+                  <dd className="truncate text-front-200">{parsed.address.country || '—'}</dd>
+                </div>
+              </dl>
+            ) : (
+              <span className="text-[12px] text-front-300">No address parsed</span>
+            )}
           </div>
 
           <div className="flex-1 overflow-x-auto">
@@ -372,7 +388,7 @@ export function BulkOrderForm({
               <dt className="micro">Lines</dt>
               <dd className="tabular mt-1 text-[13px] text-front-100">
                 {lines.length}
-                <span className="text-front-300"> / {qty} kit</span>
+                <span className="text-front-300"> lines · {qty} units</span>
               </dd>
             </div>
             <div>

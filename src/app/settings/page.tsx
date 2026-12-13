@@ -94,7 +94,7 @@ export default function SettingsPage() {
           ) : (
             <ul className="divide-y divide-base-300/60">
               {runs.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2 text-[11px]">
+                <li key={r.id} className="flex flex-col gap-0.5 px-4 py-2 text-[11px] sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-1">
                   <span className={`size-1.5 shrink-0 rounded-full ${r.ok ? 'bg-success' : 'bg-danger'}`} />
                   <span className="tabular text-front-300">
                     {new Date(r.startedAt).toLocaleString(undefined, {
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                     })}
                   </span>
                   <span className="text-front-300">{r.source}</span>
-                  <span className={`min-w-0 flex-1 truncate ${r.ok ? 'text-front-200' : 'text-danger'}`}>
+                  <span className={`min-w-0 text-[11px] sm:flex-1 ${r.ok ? 'text-front-200' : 'text-danger'}`}>
                     {runSummary(r.detail, r.ok)}
                   </span>
                 </li>
@@ -122,7 +122,7 @@ export default function SettingsPage() {
           <p className="mt-2 text-[11px] text-front-300">
             One line, once. It reads <code className="text-front-200">.env</code> itself, so no secrets live in crontab.
           </p>
-          <pre className="mt-2 overflow-x-auto rounded-md border border-base-300 bg-base-200 p-3 font-mono text-[11px] leading-5 text-front-200">
+          <pre className="mt-2 overflow-x-auto whitespace-pre rounded-md border border-base-300 bg-base-200 p-3 font-mono text-[11px] leading-5 text-front-200">
             {'* * * * * /opt/pilljot/scripts/cron.sh >> /var/log/pilljot-cron.log 2>&1'}
           </pre>
           <p className="mt-2 text-[11px] text-front-300">

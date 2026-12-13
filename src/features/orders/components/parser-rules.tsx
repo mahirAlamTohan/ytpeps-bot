@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { IconInfoCircle, IconX } from '@tabler/icons-react';
+import { useState } from 'react';
+import { IconInfoCircle } from '@tabler/icons-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 const ADDRESS_KEYS: { field: string; aliases: string }[] = [
   { field: 'name', aliases: 'name, full name, customer name, recipient, ship to, buyer' },
@@ -27,21 +28,13 @@ RT30 5
 TSM10 x 2 KIT
 Retatrutide 30mg --- 4`;
 
+
 /**
  * The rule book behind the (i) beside the Intake header: what the paste parser
  * accepts, what it refuses, and what the numbers mean.
  */
 export function ParserRules() {
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
 
   return (
     <>
@@ -55,35 +48,20 @@ export function ParserRules() {
         <IconInfoCircle size={12} />
       </button>
 
-      {open ? (
-        <div className="absolute z-20 mt-10 inset-0 flex items-start justify-center">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Close the rule book"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 z-50 cursor-default"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Parser rule book"
-            className="w-full z-100 max-w-160 animate-[pop-in_140ms_ease-out] rounded-lg border border-base-300 bg-base-100 shadow-2xl shadow-black/40"
-          >
-            <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
-              <IconInfoCircle size={16} className="text-front-300" />
-              <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Parser rule book</h2>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close"
-                className="ml-auto grid size-6 place-items-center rounded-sm text-front-300 transition-colors hover:bg-base-300 hover:text-front-100"
-              >
-                <IconX size={14} />
-              </button>
-            </header>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[80dvh] w-[calc(100%-2rem)] max-w-[680px] gap-0 sm:max-w-[680px] overflow-hidden p-0">
+          <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+            <IconInfoCircle size={16} className="text-front-300" />
+            <DialogTitle className="text-[12px] uppercase tracking-[0.09em] text-front-200">
+              Parser rule book
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              What the paste parser accepts, which address labels it recognises, and how order lines are read.
+            </DialogDescription>
+          </header>
 
-            <div className="max-h-[70vh] space-y-5 overflow-y-auto px-4 py-4 text-[12px] leading-5 text-front-200">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+<div className="space-y-5 px-4 py-4 text-[12px] leading-5 text-front-200">
               <section>
                 <h3 className="micro mb-1.5 text-front-100">The shape</h3>
                 <pre className="overflow-x-auto rounded-md border border-base-300 bg-base-200 p-3 font-mono text-[11px] leading-5 text-front-200">
@@ -172,8 +150,8 @@ export function ParserRules() {
               </section>
             </div>
           </div>
-        </div>
-      ) : null}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

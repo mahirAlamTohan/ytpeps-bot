@@ -11,6 +11,8 @@ const nextConfig = {
     '/*': ['./data/**'],
   },
   poweredByHeader: false,
+  // The floating N badge sits on top of form fields in development.
+  devIndicators: false,
   // Baseline hardening for a desk that only ever talks to itself.
   async headers() {
     return [

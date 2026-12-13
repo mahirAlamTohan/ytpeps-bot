@@ -3,15 +3,21 @@
 import { revalidatePath } from 'next/cache';
 import { runDueJobs, setJobEnabled } from '@/features/sync/server/cron';
 
+export type JobActionResult = { ok: boolean; message: string };
+
 /** "Run now" in Settings → Schedules — force a single job past its interval. */
-export async function runJobAction(formData: FormData): Promise<void> {
+export async function runJobAction(_prev: JobActionResult | null, formData: FormData): Promise<JobActionResult> {
   const raw = formData.get('job');
   const id = typeof raw === 'string' ? raw : '';
-  if (id !== 'sync' && id !== 'prune') return;
-  await runDueJobs([id]);
+  if (id !== 'sync' && id !== 'prune') return { ok: false, message: 'Unknown job.' };
+
+  const [result] = await runDueJobs([id]);
   revalidatePath('/settings');
   revalidatePath('/');
   revalidatePath('/logs');
+
+  if (!result) return { ok: false, message: 'The job did not report a result.' };
+  return { ok: result.ok, message: result.message };
 }
 
 /** On/off switch in Settings → Schedules — a disabled job is skipped by the tick. */

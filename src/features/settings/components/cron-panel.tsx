@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState } from 'react';
-import { IconRefresh, IconPlayerPlay, IconClockPlay } from '@tabler/icons-react';
+import { IconRefresh, IconClockPlay } from '@tabler/icons-react';
 import { saveConfig } from '@/features/settings/server/actions';
-import { runJobAction, toggleJobAction } from '@/features/sync/server/job-actions';
+import { toggleJobAction } from '@/features/sync/server/job-actions';
+import { RunJobButton } from '@/features/settings/components/run-job-button';
 import { emptyForm, type FormState } from '@/features/settings/server/state';
 import { clockTime, dueInAt, timeAgoAt } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
@@ -33,10 +34,10 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
     <div className="space-y-4">
       {/* jobs */}
       <section className="rounded-lg border border-base-300 bg-base-100">
-        <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+        <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <IconClockPlay size={16} className="text-front-300" />
           <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Jobs</h2>
-          <span className="ml-auto text-[11px] text-front-300">one system tick per minute decides what is due</span>
+          <span className="w-full text-[11px] text-front-300 sm:ml-auto sm:w-auto">one system tick per minute decides what is due</span>
         </header>
 
         <ul className="divide-y divide-base-300/60">
@@ -66,42 +67,34 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
                 </p>
               </div>
 
-              <form action={toggleJobAction} className="shrink-0">
-                <input type="hidden" name="job" value={job.id} />
-                <input type="hidden" name="enabled" value={job.enabled ? '0' : '1'} />
-                <button
-                  type="submit"
-                  role="switch"
-                  aria-checked={job.enabled}
-                  aria-label={`${job.label}: ${job.enabled ? 'on, click to switch off' : 'off, click to switch on'}`}
-                  title={
-                    job.enabled
-                      ? 'On — the tick runs it. Click to switch off.'
-                      : 'Off — the tick skips it. Click to switch on.'
-                  }
-                  className={`relative h-5 w-9 rounded-full border transition-colors ${
-                    job.enabled ? 'border-primary-500 bg-primary-500/80' : 'border-base-300 bg-base-300'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 size-3.5 rounded-full bg-base-100 transition-all ${
-                      job.enabled ? 'left-[18px]' : 'left-0.5'
+              <div className="shrink-0">
+                <form action={toggleJobAction}>
+                  <input type="hidden" name="job" value={job.id} />
+                  <input type="hidden" name="enabled" value={job.enabled ? '0' : '1'} />
+                  <button
+                    type="submit"
+                    role="switch"
+                    aria-checked={job.enabled}
+                    aria-label={`${job.label}: ${job.enabled ? 'on, click to switch off' : 'off, click to switch on'}`}
+                    title={
+                      job.enabled
+                        ? 'On — the tick runs it. Click to switch off.'
+                        : 'Off — the tick skips it. Click to switch on.'
+                    }
+                    className={`relative h-5 w-9 rounded-full border transition-colors ${
+                      job.enabled ? 'border-primary-500 bg-primary-500/80' : 'border-base-300 bg-base-300'
                     }`}
-                  />
-                </button>
-              </form>
+                  >
+                    <span
+                      className={`absolute top-0.5 size-3.5 rounded-full bg-base-100 transition-all ${
+                        job.enabled ? 'left-[18px]' : 'left-0.5'
+                      }`}
+                    />
+                  </button>
+                </form>
+              </div>
 
-              <form action={runJobAction}>
-                <input type="hidden" name="job" value={job.id} />
-                <button
-                  type="submit"
-                  title="Runs even if the switch is off"
-                  className="flex items-center gap-1.5 rounded-md border border-base-300 px-2.5 py-1.5 text-[11px] text-front-200 transition-colors hover:border-primary-400 hover:text-front-100"
-                >
-                  <IconPlayerPlay size={12} />
-                  run now
-                </button>
-              </form>
+              <RunJobButton jobId={job.id} />
             </li>
           ))}
         </ul>
@@ -109,10 +102,10 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
 
       {/* intervals */}
       <form action={action} className="rounded-lg border border-base-300 bg-base-100">
-        <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
+        <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <IconRefresh size={16} className="text-front-300" />
           <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Intervals</h2>
-          <span className="ml-auto text-[11px] text-front-300">saved to the database, applied on the next tick</span>
+          <span className="w-full text-[11px] text-front-300 sm:ml-auto sm:w-auto">saved to the database, applied on the next tick</span>
         </header>
 
         <div className="grid gap-3 p-4 sm:grid-cols-3">

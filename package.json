@@ -21,7 +21,7 @@
     "backup": "node scripts/backup.mjs",
     "audit:dead": "knip",
     "audit:rules": "ast-grep scan --config sgconfig.yml src",
-    "check": "bun run lint && tsc -p tsconfig.json --noEmit && bun run audit:dead && bun run audit:rules"
+    "check": "bun run lint && tsc -p tsconfig.check.json --noEmit && bun run audit:dead && bun run audit:rules"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -56,6 +56,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"
   },
-  "description": "Order desk for ytpeps.com — paste, price, place.",
+  "description": "Order desk for ytpeps.com \u2014 paste, price, place.",
   "packageManager": "bun@1.4.2"
 }
