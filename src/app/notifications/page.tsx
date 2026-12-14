@@ -19,8 +19,8 @@ export default function NotificationsPage() {
             Notifications
           </h1>
           <p className="mt-1 max-w-[640px] text-[12px] text-front-200">
-            What changed at the store: tracking numbers, status moves and cancellations. Written by the sync job, so a
-            quiet list means nothing has moved.
+            Orders placed from the desk, cancellations, and what changed at the store: tracking numbers and status
+            moves. The list updates on its own — no reload needed.
           </p>
         </div>
 

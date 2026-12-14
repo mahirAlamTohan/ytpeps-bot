@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import { orders, orderItems, parcels, parcelEvents, products, syncRuns } from '@/lib/db/schema';
 import { eq, notInArray } from 'drizzle-orm';
 import { getClient, type YtpepsOrder } from '@/features/store/client';
-import { extractTracking } from '@/lib/tracking.mjs';
+import { extractTracking } from '@/lib/tracking';
 import { logActivity } from '@/features/activity/server/activity';
 import { notify } from '@/features/notifications/server/notifications';
 import { saveAddressesFromStore } from '@/features/orders/server/repository';

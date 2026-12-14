@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AppShell } from '@/components/shell/app-shell';
 import { activeProfile } from '@/features/store/server/profiles';
-import { unreadCount } from '@/features/notifications/server/notifications';
+import { latestNotificationId, unreadCount } from '@/features/notifications/server/notifications';
+import { LiveRefresh } from '@/features/notifications/components/live-refresh';
 import { authConfigured } from '@/features/auth/server/auth';
 
 export const metadata: Metadata = {
@@ -20,9 +21,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   let activeAccount: string | null = null;
   let unread = 0;
+  let latestId = 0;
   try {
     activeAccount = activeProfile()?.label ?? null;
     unread = unreadCount();
+    latestId = latestNotificationId();
   } catch {
     activeAccount = null;
   }
@@ -36,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           unread={unread}
           authEnabled={authConfigured()}
         >
+          <LiveRefresh latestId={latestId} unread={unread} />
           {children}
         </AppShell>
       </body>

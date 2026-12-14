@@ -11,7 +11,15 @@ import { ProductPalette } from '@/features/orders/components/product-palette';
 import { ParserRules } from '@/features/orders/components/parser-rules';
 import { money } from '@/lib/format';
 import { Spinner } from '@/components/ui/spinner';
-import { goToLogin, rememberDraft, sessionAlive, takeDraft } from '@/features/auth/lib/client-session';
+import {
+  clearDraft,
+  goToLogin,
+  loadDraft,
+  rememberDraft,
+  saveDraft,
+  sessionAlive,
+  takeDraft,
+} from '@/features/auth/lib/client-session';
 
 const DRAFT_KEY = 'pilljot.draft.paste';
 
@@ -62,15 +70,32 @@ export function BulkOrderForm({
   freight: { fee: number; freeAt: number };
 }) {
   const [text, setText] = useState('');
-
-  // A draft survives signing back in — pasting 20 lines twice is not a feature.
-  useEffect(() => {
-    const draft = takeDraft(DRAFT_KEY);
-    if (draft) setText(draft);
-  }, []);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [restored, setRestored] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paste = useRef<HTMLTextAreaElement>(null);
   const [state, formAction, pending] = useActionState<BulkState, FormData>(submitBulkOrder, initialState);
+
+  // The intake survives navigation, reloads and a sign-in round trip: the
+  // session hand-off (sessionStorage) is preferred once, the local draft
+  // (localStorage) is the standing copy on this device.
+  useEffect(() => {
+    const draft = takeDraft(DRAFT_KEY) || loadDraft(DRAFT_KEY);
+    if (draft) {
+      setText(draft);
+      setRestored(true);
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (draftLoaded) saveDraft(DRAFT_KEY, text);
+  }, [text, draftLoaded]);
+
+  // A placed order is done — the stored paste stops being a draft.
+  useEffect(() => {
+    if (state.status === 'placed') clearDraft(DRAFT_KEY);
+  }, [state.status]);
 
   const parsed = useMemo(() => (text.trim() ? parseBulkOrder(text) : null), [text]);
   const retiredKeys = useMemo(() => new Set(retired.map((sku) => sku.toLowerCase())), [retired]);
@@ -198,6 +223,7 @@ export function BulkOrderForm({
               <kbd className="hidden rounded-sm border border-base-300 px-1 py-0.5 text-[9px] text-front-300 sm:inline">
                 ctrl /
               </kbd>
+              {restored && text ? <span className="text-[10px] text-primary-500">draft</span> : null}
               <span className="tabular text-[10px] text-front-300">{inputLines} in</span>
             </span>
           </header>

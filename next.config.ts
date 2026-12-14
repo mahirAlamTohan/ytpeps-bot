@@ -1,5 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
   // Native module — must stay outside the bundler.
   serverExternalPackages: ['better-sqlite3'],
   // Single self-contained server for the VPS.

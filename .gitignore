@@ -12,3 +12,4 @@ data/backups/
 # local Serena MCP project config
 .serena/
 tsconfig.tsbuildinfo
+logs/

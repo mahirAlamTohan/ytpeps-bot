@@ -102,6 +102,12 @@ The submit button is guarded on the client by `sessionAlive()` (a non-secret
 `pj_auth` cookie): if the 30-day session has gone, the draft is parked in
 `sessionStorage`, and you are sent to `/login` to come back to it.
 
+The intake itself is a draft on the device: every edit is saved to
+`localStorage` (`pilljot.draft.paste`), so navigating to another page, reloading,
+or closing the tab and coming back restores the paste exactly. A placed order
+clears the stored draft; the **Clear** button removes it too. A small `draft`
+mark appears in the Intake header while a restored draft is showing.
+
 ---
 
 ## How the mirror stays current
@@ -123,6 +129,48 @@ decides which job is due:
 
 Both are switchable from Settings. `POST /api/cron?force=sync` bypasses the
 interval, which is what the **run now** buttons use.
+
+### Windows (development PC): the same tick with Task Scheduler
+
+The VPS uses the crontab line above. On Windows there is no cron daemon, so the
+same tick is `scripts/cron.ps1` driven by Task Scheduler:
+
+```powershell
+# 1. Run it once — proves the secret, the port and the job registry work.
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cron.ps1
+#    => [2026-12-14T10:22:00+06:00] cron 200 {"ok":true,"results":[...]}
+#    A 401 means SYNC_SECRET in .env does not match the server.
+#    502 means the job ran and failed — the body says why (e.g. store login).
+
+# 2. Register it to tick every minute (the app skips jobs that are not due).
+schtasks /Create /TN "PillJot cron" /SC MINUTE /MO 1 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File F:\ytpeps-bot\scripts\cron.ps1" /F
+
+# 3. Prove the task fires, then watch its log.
+schtasks /Run /TN "PillJot cron"
+type logs\cron.log
+
+# 4. Inspect or remove it.
+schtasks /Query /TN "PillJot cron" /V /FO LIST
+schtasks /Delete /TN "PillJot cron" /F
+```
+
+Or in the GUI: Task Scheduler → Create Task → Triggers: Daily, repeat every 1
+minute indefinitely → Actions: Start a program, `powershell.exe`, arguments
+`-NoProfile -ExecutionPolicy Bypass -File F:\ytpeps-bot\scripts\cron.ps1`,
+Start in `F:\ytpeps-bot` → tick "Run whether user is logged on or not".
+
+To test a job without waiting for its interval, force it directly (read
+`SYNC_SECRET` from `.env` first):
+
+```powershell
+$secret = (Select-String -Path .env -Pattern '^SYNC_SECRET=(.*)$').Matches[0].Groups[1].Value.Trim('"')
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/api/cron?force=sync -Headers @{ 'x-sync-secret' = $secret }
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/api/cron?force=prune -Headers @{ 'x-sync-secret' = $secret }
+```
+
+Each run also appears in **Settings → Sync runs** and under **Logs** with the
+`cron` filter, which is the quickest way to confirm the scheduler is ticking
+while the dev server is running.
 
 Two details that matter when reading the code:
 

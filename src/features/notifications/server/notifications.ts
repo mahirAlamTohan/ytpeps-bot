@@ -71,6 +71,15 @@ export function unreadCount(): number {
   );
 }
 
+export function latestNotificationId(): number {
+  return (
+    db
+      .select({ id: sql<number>`coalesce(max(${notifications.id}), 0)` })
+      .from(notifications)
+      .get()?.id ?? 0
+  );
+}
+
 export function markAllRead(): number {
   return db.update(notifications).set({ readAt: new Date().toISOString() }).where(isNull(notifications.readAt)).run()
     .changes;

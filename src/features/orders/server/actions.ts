@@ -11,6 +11,7 @@ import { recallOrder, rememberOrder, withOrderQueue } from '@/features/orders/se
 import { saveAddressFromStore, savePlacedOrder } from '@/features/orders/server/repository';
 import { createHash } from 'node:crypto';
 import { logActivity } from '@/features/activity/server/activity';
+import { notify } from '@/features/notifications/server/notifications';
 import type { BulkLine, BulkState } from './state';
 
 // A "use server" module may only export async functions — types and the initial
@@ -228,6 +229,13 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     savePlacedOrder({ order, profileId: profile.id, profileLabel, lines });
     saveAddressFromStore(quote.address);
     markUsed(profile.id);
+    notify({
+      kind: 'order',
+      title: `Order ${order.orderNo} placed`,
+      detail: `${parsed.address.name} — ${lines.length} line${lines.length === 1 ? '' : 's'}, $${order.total.toFixed(2)} as ${profileLabel}`,
+      href: '/orders',
+      orderNo: order.orderNo,
+    });
     logActivity({
       kind: 'order',
       level: 'success',
@@ -257,6 +265,13 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
     if (createdAddressId) await api.deleteAddress(createdAddressId).catch(() => undefined);
     await api.clearCart().catch(() => undefined);
     const message = describeStoreError(err, new Map(lines.map((l) => [l.productId, l.sku])));
+    notify({
+      kind: 'order',
+      level: 'danger',
+      title: `Order failed for ${parsed.address.name}`,
+      detail: message,
+      href: '/orders/new',
+    });
     logActivity({
       kind: 'order_failed',
       level: 'danger',

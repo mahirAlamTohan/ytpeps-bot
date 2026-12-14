@@ -7,6 +7,7 @@ import { orders } from '@/lib/db/schema';
 import { getClient } from '@/features/store/client';
 import { orderDetail, type OrderDetail } from '@/features/orders/server/repository';
 import { logActivity } from '@/features/activity/server/activity';
+import { notify } from '@/features/notifications/server/notifications';
 
 /**
  * Cancel an order at the store — the one irreversible action on the desk, so the
@@ -44,9 +45,18 @@ export async function cancelOrder(orderId: number): Promise<{ ok: boolean; messa
       detail: 'Cancelled from the desk. The store stopped it before payment.',
       meta: { orderNo: row.orderNo },
     });
+    notify({
+      kind: 'order',
+      level: 'warning',
+      title: `Order ${row.orderNo} cancelled`,
+      detail: 'Cancelled from the desk before payment.',
+      href: '/orders',
+      orderNo: row.orderNo,
+    });
     revalidatePath('/orders');
     revalidatePath('/');
     revalidatePath('/logs');
+    revalidatePath('/notifications');
     return { ok: true, message: `Order ${row.orderNo} cancelled.` };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

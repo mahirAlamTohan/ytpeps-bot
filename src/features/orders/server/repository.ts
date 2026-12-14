@@ -1,7 +1,7 @@
 import { desc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { addresses, orderItems, orders, parcelEvents, parcels } from '@/lib/db/schema';
-import { extractTracking } from '@/lib/tracking.mjs';
+import { extractTracking } from '@/lib/tracking';
 import type { YtpepsAddress, YtpepsOrder } from '@/features/store/client';
 
 /**
