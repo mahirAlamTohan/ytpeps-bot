@@ -5,7 +5,7 @@ import { products } from '@/lib/db/schema';
 import { getClient } from '@/features/store/client';
 import { describeStoreError } from '@/features/store/errors';
 import { mapLimit } from '@/lib/async';
-import { parseBulkOrder, resolveItems, suggestProducts } from '@/features/orders/lib/parse-order.mjs';
+import { parseBulkOrder, resolveItems, suggestProducts } from '@/features/orders/lib/parser';
 import { activeProfile, credentialsFor, markUsed } from '@/features/store/server/profiles';
 import { recallOrder, rememberOrder, withOrderQueue } from '@/features/orders/server/queue';
 import { saveAddressFromStore, savePlacedOrder } from '@/features/orders/server/repository';
@@ -221,7 +221,7 @@ async function runOrder(_prev: BulkState, formData: FormData): Promise<BulkState
       };
     }
 
-    const order = await api.placeOrder(quote.quoteToken, 'Bulk order from the hub');
+    const order = await api.placeOrder(quote.quoteToken, '');
     rememberOrder(fingerprint, order.orderNo);
     // Local-first: the order exists here before the next sync would find it, and
     // these rows are the only record of who placed it.

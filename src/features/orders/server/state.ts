@@ -1,4 +1,4 @@
-import type { ParsedAddress } from '@/features/orders/lib/parse-order.mjs';
+import type { ParsedAddress } from '@/features/orders/lib/parser';
 
 export type BulkLine = {
   sku: string;

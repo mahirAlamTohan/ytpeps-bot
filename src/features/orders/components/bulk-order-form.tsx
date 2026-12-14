@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { IconUserCircle, IconMapPin, IconBulb, IconEraser, IconSend, IconPlus } from '@tabler/icons-react';
-import { parseBulkOrder, resolveItems, suggestProducts } from '@/features/orders/lib/parse-order.mjs';
+import { parseBulkOrder, resolveItems, suggestProducts } from '@/features/orders/lib/parser';
 import { submitBulkOrder } from '@/features/orders/server/actions';
 import { initialState, type BulkState } from '@/features/orders/server/state';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -141,7 +141,7 @@ export function BulkOrderForm({
     >
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-base-300 bg-base-200 px-3 py-2.5 sm:px-4">
-        <span className="hidden text-[10px] uppercase tracking-[0.1em] text-front-300 lg:block">ordering as</span>
+        <span className="hidden text-[10px] uppercase tracking-widest text-front-300 lg:block">ordering as</span>
         {account ? (
           <span className="flex h-8 items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 text-[12px] text-front-200">
             <IconUserCircle size={14} className="text-front-300" />
@@ -157,7 +157,7 @@ export function BulkOrderForm({
           </a>
         )}
 
-        <span className="hidden text-[10px] uppercase tracking-[0.1em] text-front-300 lg:block">insert</span>
+        <span className="hidden text-[10px] uppercase tracking-widest text-front-300 lg:block">insert</span>
         <Dropdown
           ariaLabel="Insert a saved address"
           value=""
@@ -216,7 +216,7 @@ export function BulkOrderForm({
             placeholder={exampleText}
             spellCheck={false}
             aria-label="Paste the address block and order list"
-            className="min-h-[320px] flex-1 resize-y border-0 bg-transparent px-4 py-4 text-[13px] leading-[1.75] text-front-100 outline-none transition-colors placeholder:text-front-300/60 focus:bg-base-200/40"
+            className="min-h-80 flex-1 resize-y border-0 bg-transparent px-4 py-4 text-[13px] leading-[1.75] text-front-100 outline-none transition-colors placeholder:text-front-300/60 focus:bg-base-200/40"
           />
         </section>
 
@@ -273,7 +273,7 @@ export function BulkOrderForm({
 
           <div className="flex-1 overflow-x-auto">
             {lines.length ? (
-              <table className="w-full min-w-[420px] text-[12px]">
+              <table className="w-full min-w-105 text-[12px]">
                 <thead>
                   <tr className="border-b border-base-300 text-left">
                     <th className="px-4 py-1.5 font-normal">
@@ -339,17 +339,17 @@ export function BulkOrderForm({
                 </tbody>
               </table>
             ) : (
-              <div className="flex h-full min-h-[220px] items-center justify-center">
+              <div className="flex h-full min-h-55 items-center justify-center">
                 <p className="text-[12px] text-front-300">Nothing parsed yet.</p>
               </div>
             )}
 
             {stockProblems.length ? (
-              <ul className="animate-[fade-in_160ms_ease-out] space-y-0.5 border-t border-base-300 bg-danger/[0.04] px-4 py-2.5 text-[11px] text-danger">
+              <ul className="animate-[fade-in_160ms_ease-out] space-y-0.5 border-t border-base-300 bg-danger/4 px-4 py-2.5 text-[11px] text-danger">
                 {stockProblems.map((l) => (
                   <li key={`stock-${l.sku}`}>
-                    {l.sku}: {l.product && l.product.stock <= 0 ? 'out of stock' : `only ${l.product?.stock} in stock`} —
-                    remove the line or lower the quantity.
+                    {l.sku}: {l.product && l.product.stock <= 0 ? 'out of stock' : `only ${l.product?.stock} in stock`}{' '}
+                    — remove the line or lower the quantity.
                   </li>
                 ))}
               </ul>
@@ -459,7 +459,7 @@ export function BulkOrderForm({
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[240px]">
+              <TooltipContent side="top" className="max-w-60">
                 {ordersEnabled
                   ? 'Creates the address, fills the cart and places the order on the store.'
                   : 'Ordering is off (ALLOW_ORDERS=false) — this prices the order against the live store without placing it.'}

@@ -29,7 +29,7 @@ second service to deploy, monitor or keep in sync.
 | Domain | `src/features/*/server/*`, `src/lib/*` | Plain functions over the DB; no React, no HTTP. |
 | UI | `src/app/**` (thin routes), `src/features/*/components`, `src/components/{shell,ui}` | Server components read the DB directly; client components own interaction state. |
 
-The parser (`src/features/orders/lib/parse-order.mjs`) is deliberately pure and imported by both
+The parser (`src/features/orders/lib/parser/`) is deliberately pure TypeScript and imported by both
 the browser form and the server action, so the preview and the executed order
 cannot disagree.
 

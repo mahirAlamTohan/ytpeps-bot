@@ -65,7 +65,7 @@ store account.
 ## How an order is placed
 
 ```
-paste ──► parseBulkOrder()            src/lib/parse-order.mjs   (pure, no IO)
+paste ──► parseBulkOrder()            src/features/orders/lib/parser/  (pure, no IO)
         ├─ split at the last "Order" line
         ├─ address: key : value, ~60 aliases per field
         └─ lines:   "<sku|name> <qty> [kit]", commas and "2 x SKU" also parse
@@ -472,7 +472,10 @@ src/
                                product-palette, parser-rules
       server/                  actions (placement), order-actions (cancel, detail),
                                repository (local-first writes + reads), queue, state
-      lib/parse-order.mjs      pure paste parser (shared client/server)
+      lib/parser/              pure paste parser (shared client/server)
+        config.ts              every field alias, unit word, Order keyword
+        address.ts             block split + label:value parsing
+        lines.ts               order lines, product match, suggestions
     settings/
       components/              config-form, cron-panel, settings-panels,
                                account-panel, address-book, icon-button
