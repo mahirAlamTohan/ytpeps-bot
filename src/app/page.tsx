@@ -70,9 +70,7 @@ export default function DashboardPage() {
             Live counts from the mirror. Alerts land here whenever the store changes something behind your back.
           </p>
         </div>
-        <span className={`text-[11px] ${account ? 'text-front-200' : 'text-warning'}`}>
-          {account ? `ordering as ${account.label}` : 'no store account connected'}
-        </span>
+        {account ? null : <span className="text-[11px] text-warning">no store account connected</span>}
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

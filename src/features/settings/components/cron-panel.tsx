@@ -33,7 +33,7 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
   return (
     <div className="space-y-4">
       {/* jobs */}
-      <section className="rounded-lg border border-base-300 bg-base-100">
+      <section id="jobs" className="scroll-mt-24 rounded-xl border border-base-300 bg-base-100">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <IconClockPlay size={16} className="text-front-300" />
           <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Jobs</h2>
@@ -101,7 +101,7 @@ export function CronPanel({ jobs, retentionDays }: { jobs: Job[]; retentionDays:
       </section>
 
       {/* intervals */}
-      <form action={action} className="rounded-lg border border-base-300 bg-base-100">
+      <form id="intervals" action={action} className="scroll-mt-24 rounded-xl border border-base-300 bg-base-100">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <IconRefresh size={16} className="text-front-300" />
           <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Intervals</h2>

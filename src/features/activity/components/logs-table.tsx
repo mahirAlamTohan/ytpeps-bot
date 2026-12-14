@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { IconChevronRight, IconActivity } from '@tabler/icons-react';
 import type { ActivityRow } from '@/features/activity/server/activity';
 import { clockTime } from '@/lib/format';
 import { BADGE, TEXT, toneForLevel } from '@/lib/tones';
+import { Pagination } from '@/components/ui/pagination';
 
 const FILTERS = [
   { id: 'all', label: 'Everything' },
@@ -28,8 +29,15 @@ function dayKey(iso: string) {
  */
 export function LogsTable({ rows }: { rows: ActivityRow[] }) {
   const [filter, setFilter] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 25;
 
   const shown = useMemo(() => (filter === 'all' ? rows : rows.filter((r) => r.kind === filter)), [rows, filter]);
+
+  useEffect(() => setPage(1), [filter]);
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const visible = shown.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -78,7 +86,7 @@ export function LogsTable({ rows }: { rows: ActivityRow[] }) {
         </p>
       ) : (
         <ul className="max-h-[calc(100dvh-320px)] divide-y divide-base-300/50 overflow-y-auto">
-          {shown.map((r, i) => {
+          {visible.map((r, i) => {
             const prev = shown[i - 1];
             const newDay = !prev || dayKey(prev.at) !== dayKey(r.at);
             return (
@@ -116,6 +124,8 @@ export function LogsTable({ rows }: { rows: ActivityRow[] }) {
           })}
         </ul>
       )}
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} noun="entries" />
     </div>
   );
 }

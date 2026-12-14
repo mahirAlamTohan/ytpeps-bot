@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { IconCheck } from '@tabler/icons-react';
 import { markReadAction } from '@/features/notifications/server/actions';
 import { clockTime, timeAgoAt } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import { BADGE, toneForKind } from '@/lib/tones';
+import { Pagination } from '@/components/ui/pagination';
 
 type NotificationRow = {
   id: number;
@@ -34,6 +35,8 @@ const FILTERS = [
 export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
   const [filter, setFilter] = useState<string>('all');
   const now = useNow(30_000);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 25;
 
   const shown = useMemo(() => {
     if (filter === 'all') return rows;
@@ -41,11 +44,16 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
     return rows.filter((r) => r.kind === filter);
   }, [rows, filter]);
 
+  useEffect(() => setPage(1), [filter]);
+
   const counts = useMemo(() => {
     const byKind = new Map<string, number>();
     for (const r of rows) byKind.set(r.kind, (byKind.get(r.kind) ?? 0) + 1);
     return { unread: rows.filter((r) => !r.readAt).length, byKind };
   }, [rows]);
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const visible = shown.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
 
   return (
     <div className="rounded-lg border border-base-300 bg-base-100">
@@ -78,7 +86,7 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
         </p>
       ) : (
         <ul className="divide-y divide-base-300/60">
-          {shown.map((n) => (
+          {visible.map((n) => (
             <li
               key={n.id}
               className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2.5 ${n.readAt ? '' : 'bg-primary-500/[0.04]'}`}
@@ -129,6 +137,8 @@ export function NotificationsList({ rows }: { rows: NotificationRow[] }) {
           ))}
         </ul>
       )}
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} noun="notifications" />
     </div>
   );
 }

@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { IconSearch, IconTruck, IconCopy, IconCheck, IconX, IconEye, IconBan } from '@tabler/icons-react';
 import { cancelOrder } from '@/features/orders/server/order-actions';
 import { money } from '@/lib/format';
 import { OrderDetailDialog } from '@/features/orders/components/order-detail';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
 
 export type OrderRow = {
@@ -43,7 +44,9 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
   const [statusOverride, setStatusOverride] = useState<Record<number, string>>({});
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
   const [, startTransition] = useTransition();
+  const PAGE_SIZE = 25;
   const router = useRouter();
 
   const counts = useMemo(() => {
@@ -69,6 +72,11 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
       );
     });
   }, [rows, query, filter, statusOverride]);
+
+  useEffect(() => setPage(1), [query, filter]);
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const visible = shown.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
 
   const copyTracking = async (row: OrderRow) => {
     if (!row.trackingNo) return;
@@ -190,7 +198,7 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
                 </td>
               </tr>
             ) : (
-              shown.map((o) => {
+              visible.map((o) => {
                 const status = statusOverride[o.id] ?? o.status;
                 const cancellable = status === 'pending' && o.paymentStatus === 'unpaid';
                 return (
@@ -305,6 +313,8 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
           </tbody>
         </table>
       </div>
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} noun="orders" />
 
       <OrderDetailDialog orderId={openId} onClose={() => setOpenId(null)} />
     </div>

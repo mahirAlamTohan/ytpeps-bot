@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { IconMapPin, IconPencil, IconTrash, IconStar, IconStarFilled, IconPlus } from '@tabler/icons-react';
 import { emptyForm, type FormState } from '@/features/settings/server/state';
 import { makeDefaultAddress, removeAddress, saveAddress } from '@/features/settings/server/actions';
-import { IconButton } from '@/features/settings/components/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Spinner } from '@/components/ui/spinner';
 
 export type AddressRow = {
@@ -117,7 +117,7 @@ export function AddressBook({ addresses }: { addresses: AddressRow[] }) {
   const [addingAddress, setAddingAddress] = useState(false);
 
   return (
-    <section className="rounded-xl border border-base-300">
+    <section id="addresses" className="scroll-mt-24 rounded-xl border border-base-300">
       <header className="flex items-center justify-between gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <IconMapPin size={16} className="text-front-300" />

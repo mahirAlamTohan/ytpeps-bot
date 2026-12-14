@@ -101,7 +101,7 @@ export function ProductPalette({
           </button>
         </div>
 
-        <ul className="max-h-[320px] overflow-y-auto p-1" role="listbox" aria-label="Products">
+        <ul className="max-h-[min(320px,45dvh)] overflow-y-auto p-1" role="listbox" aria-label="Products">
           {results.length === 0 ? (
             <li className="px-3 py-6 text-center text-[12px] text-front-300">
               Nothing matches “{query}”. Try a SKU like RT30.

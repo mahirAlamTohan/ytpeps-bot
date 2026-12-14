@@ -23,7 +23,7 @@ export function ConfigForm({ values }: { values: Record<string, string> }) {
       {SETTING_GROUPS.map((group) => {
         const Icon = ICONS[group.id] ?? IconWorld;
         return (
-          <section key={group.id} className="rounded-lg border border-base-300">
+          <section id={group.id} key={group.id} className="scroll-mt-24 rounded-xl border border-base-300">
             <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-base-300 bg-base-200 px-4 py-2.5">
               <Icon size={16} className="text-front-300" />
               <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">{group.title}</h2>

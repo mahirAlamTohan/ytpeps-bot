@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { IconUserCircle, IconTrash, IconLock, IconPlugConnected } from '@tabler/icons-react';
 import { emptyForm, type FormState } from '@/features/settings/server/state';
 import { connectAccount, disconnectAccount } from '@/features/settings/server/actions';
-import { IconButton } from '@/features/settings/components/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Spinner } from '@/components/ui/spinner';
 
 export type Account = { label: string; emailMasked: string; lastUsedAt: string | null } | null;
@@ -65,7 +65,7 @@ export function AccountPanel({ account }: { account: Account }) {
 
   if (!account) {
     return (
-      <section className="rounded-xl border border-base-300">
+      <section id="account" className="scroll-mt-24 rounded-xl border border-base-300">
         <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
           <IconUserCircle size={16} className="text-front-300" />
           <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Store account</h2>
@@ -77,7 +77,7 @@ export function AccountPanel({ account }: { account: Account }) {
   }
 
   return (
-    <section className="rounded-xl border border-base-300">
+    <section id="account" className="scroll-mt-24 rounded-xl border border-base-300">
       <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
         <IconUserCircle size={16} className="text-front-300" />
         <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Store account</h2>

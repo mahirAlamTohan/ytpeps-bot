@@ -10,6 +10,7 @@ import { jobList } from '@/features/sync/server/cron';
 import { SettingsPanels } from '@/features/settings/components/settings-panels';
 import { ConfigForm } from '@/features/settings/components/config-form';
 import { CronPanel } from '@/features/settings/components/cron-panel';
+import { SettingsNav } from '@/features/settings/components/settings-nav';
 
 /**
  * A sync run stores a JSON blob of counts. Show that as a sentence, not as the
@@ -70,7 +71,10 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="space-y-8">
+      <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
+        <SettingsNav />
+
+        <div className="min-w-0 space-y-8 pb-[35vh]">
         <ConfigForm values={getSettingsForUi()} />
 
         <section>
@@ -83,7 +87,7 @@ export default function SettingsPage() {
           <CronPanel jobs={jobs} retentionDays={retentionDays} />
         </section>
 
-        <section className="rounded-lg border border-base-300 bg-base-100">
+        <section id="sync-runs" className="scroll-mt-24 rounded-xl border border-base-300 bg-base-100">
           <header className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2.5">
             <IconCalendarStats size={16} className="text-front-300" />
             <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Recent sync runs</h2>
@@ -114,7 +118,7 @@ export default function SettingsPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-base-300 bg-base-100 p-4">
+        <section id="crontab" className="scroll-mt-24 rounded-xl border border-base-300 bg-base-100 p-4">
           <div className="flex items-center gap-2">
             <IconTerminal2 size={15} className="text-front-300" />
             <h2 className="text-[12px] uppercase tracking-[0.09em] text-front-200">Server crontab</h2>
@@ -132,6 +136,7 @@ export default function SettingsPage() {
         </section>
 
         <SettingsPanels account={account} addresses={addressRows} />
+        </div>
       </div>
     </main>
   );
